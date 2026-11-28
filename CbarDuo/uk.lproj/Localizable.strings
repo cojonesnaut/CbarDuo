@@ -257,3 +257,5 @@
 "No apps using significant energy" = "Немає програм, що споживають багато енергії";
 "%@ W" = "%@ Вт";
 "No apps using the GPU" = "Немає програм, що використовують GPU";
+"Adaptive Ring When Charged" = "Адаптивне кільце після заряджання";
+"Once fully charged on power, show system activity instead of the battery." = "Після повного заряджання від мережі показувати активність системи замість батареї.";

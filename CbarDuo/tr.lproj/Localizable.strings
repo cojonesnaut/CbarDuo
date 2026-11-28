@@ -237,3 +237,5 @@
 "No apps using significant energy" = "Çok enerji kullanan uygulama yok";
 "%@ W" = "%@ W";
 "No apps using the GPU" = "GPU'yu kullanan uygulama yok";
+"Adaptive Ring When Charged" = "Şarj Dolunca Uyarlanabilir Halka";
+"Once fully charged on power, show system activity instead of the battery." = "Güce bağlıyken pil tamamen dolduğunda pil yerine sistem etkinliğini göster.";

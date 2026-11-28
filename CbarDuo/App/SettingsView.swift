@@ -59,6 +59,7 @@ struct SettingsView: View {
     @AppStorage(PreferenceKeys.batteryColorCoding) private var batteryColorCoding = false
     @AppStorage(PreferenceKeys.adaptiveRingPriority) private var adaptiveRingPriorityRaw = PerformancePreference.automatic.rawValue
     @AppStorage(PreferenceKeys.adaptiveRingColorCoding) private var adaptiveRingColorCoding = false
+    @AppStorage(PreferenceKeys.adaptiveRingWhenCharged) private var adaptiveRingWhenCharged = false
     @AppStorage(PreferenceKeys.openOnHover) private var openOnHover = false
     @AppStorage(PreferenceKeys.showInDock) private var showInDock = false
     @AppStorage(PreferenceKeys.showDesktopWidget) private var showDesktopWidget = false
@@ -230,6 +231,14 @@ struct SettingsView: View {
                     title: localized("Battery Color Coding"),
                     subtitle: localized("Yellow in Low Power Mode and red below 20%. The ring is always green on power."),
                     isOn: $batteryColorCoding
+                )
+                SettingsRowDivider()
+                SettingsToggleRow(
+                    symbol: "gauge.medium",
+                    color: .pink,
+                    title: localized("Adaptive Ring When Charged"),
+                    subtitle: localized("Once fully charged on power, show system activity instead of the battery."),
+                    isOn: $adaptiveRingWhenCharged
                 )
             }
         }

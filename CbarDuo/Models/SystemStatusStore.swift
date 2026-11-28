@@ -44,7 +44,8 @@ final class SystemStatusStore: ObservableObject {
         self.deviceContext = resolvedDeviceContext
         let resolvedLaptopRingModeController = laptopRingModeController ?? LaptopRingModeController(
             hasInternalBattery: resolvedDeviceContext.hasInternalBattery,
-            fullChargeDelay: Self.developmentFullChargeDelay
+            fullChargeDelay: Self.developmentFullChargeDelay,
+            isAdaptiveWhenChargedEnabled: UserDefaults.standard.bool(forKey: PreferenceKeys.adaptiveRingWhenCharged)
         )
         self.laptopRingModeController = resolvedLaptopRingModeController
         wifiSSIDAuthorization = networkService.currentSSIDAuthorization
@@ -126,7 +127,12 @@ final class SystemStatusStore: ObservableObject {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in self?.updateBarNetworkNeed() }
+            Task { @MainActor in
+                self?.updateBarNetworkNeed()
+                self?.laptopRingModeController.setAdaptiveWhenChargedEnabled(
+                    UserDefaults.standard.bool(forKey: PreferenceKeys.adaptiveRingWhenCharged)
+                )
+            }
         }
         updateBarNetworkNeed()
     }

@@ -5,6 +5,9 @@ enum PreferenceKeys {
     static let batteryColorCoding = "batteryColorCoding"
     static let adaptiveRingPriority = "adaptiveRingPriority"
     static let adaptiveRingColorCoding = "adaptiveRingColorCoding"
+    /// MacBooks only: switch the ring from Battery to the Adaptive Ring once
+    /// fully charged on power. Off by default.
+    static let adaptiveRingWhenCharged = "cbarDuo.adaptiveRingWhenCharged"
     static let openOnHover = "cbarDuo.openOnHover"
     static let showInDock = "cbarDuo.showInDock"
     static let showBatteryPercentageInMenuBar = "showBatteryPercentageInMenuBar"
