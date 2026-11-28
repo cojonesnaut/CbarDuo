@@ -243,3 +243,5 @@
 "No apps using significant energy" = "ไม่มีแอปที่ใช้พลังงานมาก";
 "%@ W" = "%@ W";
 "No apps using the GPU" = "ไม่มีแอปที่ใช้ GPU";
+"Adaptive Ring When Charged" = "วงแหวนปรับอัตโนมัติเมื่อชาร์จเต็ม";
+"Once fully charged on power, show system activity instead of the battery." = "เมื่อชาร์จเต็มขณะเสียบปลั๊ก ให้แสดงการทำงานของระบบแทนแบตเตอรี่";

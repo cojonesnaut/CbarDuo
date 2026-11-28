@@ -257,3 +257,5 @@
 "No apps using significant energy" = "沒有耗電較多的 App";
 "%@ W" = "%@ W";
 "No apps using the GPU" = "沒有 App 正在使用 GPU";
+"Adaptive Ring When Charged" = "充飽電後顯示 Adaptive Ring";
+"Once fully charged on power, show system activity instead of the battery." = "接上電源並充飽電後，顯示系統活動而非電池。";

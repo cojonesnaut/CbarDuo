@@ -238,3 +238,5 @@
 "No apps using significant energy" = "Aucune app n’utilise beaucoup d’énergie";
 "%@ W" = "%@ W";
 "No apps using the GPU" = "Aucune app n’utilise le GPU";
+"Adaptive Ring When Charged" = "Anneau adaptatif une fois chargé";
+"Once fully charged on power, show system activity instead of the battery." = "Une fois la batterie pleine sur secteur, afficher l’activité du système au lieu de la batterie.";

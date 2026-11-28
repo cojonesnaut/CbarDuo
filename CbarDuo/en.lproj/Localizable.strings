@@ -257,3 +257,5 @@
 "No apps using significant energy" = "No apps using significant energy";
 "%@ W" = "%@ W";
 "No apps using the GPU" = "No apps using the GPU";
+"Adaptive Ring When Charged" = "Adaptive Ring When Charged";
+"Once fully charged on power, show system activity instead of the battery." = "Once fully charged on power, show system activity instead of the battery.";
