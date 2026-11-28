@@ -4,6 +4,23 @@
         <title>CbarDuo</title>
         <link>https://github.com/cojonesnaut/CbarDuo/releases</link>
         <item>
+            <title>1.4.9</title>
+            <pubDate>Sat, 28 Nov 2026 23:03:30 +0000</pubDate>
+            <sparkle:version>18</sparkle:version>
+            <sparkle:shortVersionString>1.4.9</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:fullReleaseNotesLink>https://github.com/cojonesnaut/CbarDuo/releases/tag/v1.4.9</sparkle:fullReleaseNotesLink>
+            <description><![CDATA[
+                <h2>CbarDuo 1.4.9</h2>
+                <ul>
+                    <li>A fully charged MacBook keeps the full battery ring in the menu bar and the desktop widget</li>
+                    <li>New setting in Settings → Ring: Adaptive Ring When Charged, off by default, brings back the switch to the Adaptive Ring at full charge</li>
+                    <li>The desktop widget matches the menu bar's ring (from 1.4.8)</li>
+                </ul>
+            ]]></description>
+            <enclosure url="https://github.com/cojonesnaut/CbarDuo/releases/download/v1.4.9/CbarDuo-1.4.9.dmg" length="3191161" type="application/octet-stream" sparkle:edSignature="Upp8tEy2GqcrufH2D2QyeEfaCy1ynCJCT1ofw9Wb/Dl/hfH22n7CRCaUozHyTQOvVyEskwUmdaOmkoGOlzvqDw=="/>
+        </item>
+        <item>
             <title>1.4.8</title>
             <pubDate>Sat, 28 Nov 2026 15:07:35 +0000</pubDate>
             <sparkle:version>17</sparkle:version>
