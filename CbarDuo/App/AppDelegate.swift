@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             PreferenceKeys.animationsEnabled: true,
             PreferenceKeys.menuBarIconScale: MenuBarIconSize.defaultScale,
             PreferenceKeys.batteryColorCoding: false,
+            PreferenceKeys.adaptiveRingWhenCharged: false,
             PreferenceKeys.openOnHover: false,
             PreferenceKeys.showInDock: false,
             PreferenceKeys.showBatteryPercentageInMenuBar: false

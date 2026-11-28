@@ -57,22 +57,39 @@ final class LaptopRingModeController {
 
     private(set) var state: LaptopRingModeState = .battery
     private(set) var fullChargeDelay: LaptopAdaptiveFullChargeDelay
+    /// When false the ring stays on Battery whatever the charge state.
+    private(set) var isAdaptiveWhenChargedEnabled: Bool
     var onStateChange: ((LaptopRingModeState) -> Void)?
 
     init(
         hasInternalBattery: Bool,
         fullChargeDelay: LaptopAdaptiveFullChargeDelay = .default,
+        isAdaptiveWhenChargedEnabled: Bool = true,
         scheduler: LaptopRingModeScheduling? = nil
     ) {
         self.hasInternalBattery = hasInternalBattery
         self.fullChargeDelay = fullChargeDelay
+        self.isAdaptiveWhenChargedEnabled = isAdaptiveWhenChargedEnabled
         self.scheduler = scheduler ?? DispatchLaptopRingModeScheduler()
+    }
+
+    /// Turning it off returns the ring to Battery at once; turning it on
+    /// re-evaluates the latest battery reading, so a Mac already full on
+    /// power starts the full-charge delay from now.
+    func setAdaptiveWhenChargedEnabled(_ enabled: Bool) {
+        guard isAdaptiveWhenChargedEnabled != enabled else { return }
+        isAdaptiveWhenChargedEnabled = enabled
+        if let latestBattery {
+            update(with: latestBattery)
+        } else if !enabled {
+            resetForUnplug()
+        }
     }
 
     func update(with battery: BatteryStatus) {
         latestBattery = battery
 
-        guard hasInternalBattery else {
+        guard hasInternalBattery, isAdaptiveWhenChargedEnabled else {
             resetForUnplug()
             return
         }

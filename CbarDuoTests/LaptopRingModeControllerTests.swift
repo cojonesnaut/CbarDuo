@@ -279,6 +279,38 @@ final class LaptopRingModeControllerTests: XCTestCase {
         XCTAssertEqual(controller.state.mode, .adaptive)
     }
 
+    func testDisabledSettingKeepsBatteryRingAtFullCharge() {
+        let scheduler = ManualScheduler()
+        let controller = LaptopRingModeController(
+            hasInternalBattery: true,
+            fullChargeDelay: .immediately,
+            isAdaptiveWhenChargedEnabled: false,
+            scheduler: scheduler
+        )
+        controller.update(with: battery(20, charging: true, plugged: true))
+        controller.update(with: battery(100, plugged: true, full: true))
+
+        XCTAssertEqual(controller.state, .battery)
+        XCTAssertEqual(scheduler.scheduledCount, 0)
+    }
+
+    func testTurningSettingOffReturnsToBatteryAndOnRestartsDelay() {
+        let scheduler = ManualScheduler()
+        let controller = makeController(delay: .fiveMinutes, scheduler: scheduler)
+        controller.update(with: battery(100, plugged: true, full: true))
+        scheduler.advance(by: 5 * 60)
+        XCTAssertEqual(controller.state.mode, .adaptive)
+
+        controller.setAdaptiveWhenChargedEnabled(false)
+        XCTAssertEqual(controller.state, .battery)
+
+        controller.setAdaptiveWhenChargedEnabled(true)
+        XCTAssertEqual(controller.state.mode, .battery)
+        XCTAssertTrue(controller.state.isWaitingForFullChargeDelay)
+        scheduler.advance(by: 5 * 60)
+        XCTAssertEqual(controller.state.mode, .adaptive)
+    }
+
     private func assertTarget(start: Int, target: Int) {
         let controller = makeController()
         controller.update(with: battery(start, charging: true, plugged: true))
