@@ -14,13 +14,13 @@ struct PowerDetailsView: View {
         VStack(alignment: .leading, spacing: 10) {
             energyApps
             if let temperature = reading.batteryTemperature {
-                Divider()
+                PopoverDivider()
                 row(icon: "thermometer.medium", color: .secondary,
                     label: localized("Battery temperature"),
                     value: localized("%d °C", Int(temperature.rounded())))
             }
             if let watts = reading.systemWatts {
-                Divider()
+                PopoverDivider()
                 VStack(alignment: .leading, spacing: 6) {
                     row(icon: "bolt.fill", color: SystemPalette.orange(colorScheme),
                         label: localized("System"), value: PowerMonitor.formatWatts(watts))
@@ -38,7 +38,7 @@ struct PowerDetailsView: View {
                 }
             }
             if reading.externalConnected, let adapter = reading.adapterWatts {
-                Divider()
+                PopoverDivider()
                 row(icon: "powerplug.fill", color: Color.accentColor,
                     label: localized("Adapter"), value: PowerMonitor.formatWatts(adapter),
                     caption: reading.adapterMaxWatts.map {
@@ -66,6 +66,7 @@ struct PowerDetailsView: View {
                         .font(.system(size: 8, weight: .semibold))
                         .rotationEffect(.degrees(appsExpanded ? 90 : 0))
                     Text(localized("Apps using significant energy"))
+                        .foregroundStyle(PopoverColor.text)
                     Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
@@ -78,7 +79,7 @@ struct PowerDetailsView: View {
                     Text(monitor.energyAppsMeasured
                          ? localized("No apps using significant energy")
                          : localized("Calculating…"))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(PopoverColor.tertiary)
                         .padding(.leading, 16)
                 } else {
                     ForEach(monitor.energyApps) { app in
@@ -87,7 +88,7 @@ struct PowerDetailsView: View {
                                 .resizable()
                                 .frame(width: 14, height: 14)
                             Text(app.name)
-                                .foregroundStyle(.primary)
+                                .foregroundStyle(PopoverColor.text)
                                 .lineLimit(1)
                                 .truncationMode(.middle)
                             Spacer(minLength: 8)
@@ -105,7 +106,7 @@ struct PowerDetailsView: View {
             }
         }
         .font(.system(size: 10.5))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(PopoverColor.secondary)
     }
 
     // MARK: Rows
@@ -119,16 +120,16 @@ struct PowerDetailsView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(label)
                     .font(.system(size: 11))
-                    .foregroundStyle(Color.primary.opacity(0.74))
                 if let caption {
                     Text(caption)
                         .font(.system(size: 9.5))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PopoverColor.secondary)
                 }
             }
             Spacer(minLength: 8)
             Text(value)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(PopoverColor.secondary)
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .frame(minWidth: 44, alignment: .trailing)
@@ -180,7 +181,7 @@ struct PowerHistoryGraph: View {
                 Text(label)
                     .font(.system(size: 9))
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(PopoverColor.secondary)
                     .padding(.horizontal, 3)
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 3))
                     .alignmentGuide(.top) { $0[VerticalAlignment.center] }

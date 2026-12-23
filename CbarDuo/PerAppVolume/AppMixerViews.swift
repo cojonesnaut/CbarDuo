@@ -98,7 +98,7 @@ private struct AppMixerRow: View {
                 if routes.isEmpty {
                     Text(entry.isMuted ? localized("Muted") : localized("%d%%", Int((entry.volume * 100).rounded())))
                         .font(PopoverFont.note)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PopoverColor.secondary)
                         .monospacedDigit()
                 }
                 Menu {
@@ -106,7 +106,7 @@ private struct AppMixerRow: View {
                 } label: {
                     Image(systemName: "ellipsis.circle")
                         .font(PopoverFont.listIcon)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PopoverColor.secondary)
                         .contentShape(Rectangle())
                 }
                 .menuStyle(.button)
@@ -229,7 +229,7 @@ private struct MixerEmptyState: View {
             Text(text)
                 .font(PopoverFont.row)
         }
-        .foregroundStyle(.tertiary)
+        .foregroundStyle(PopoverColor.tertiary)
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
@@ -245,7 +245,7 @@ private struct AudioCapturePermissionBanner: View {
                 .foregroundStyle(.orange)
             Text(localized("macOS needs your permission for CbarDuo to process app audio. Audio never leaves your Mac."))
                 .font(PopoverFont.note)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(PopoverColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button(localized("Open Privacy Settings")) {
                 if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AudioCapture") {

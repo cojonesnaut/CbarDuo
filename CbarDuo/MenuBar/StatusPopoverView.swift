@@ -55,6 +55,7 @@ struct StatusPopoverView: View {
                 if !isShown { showingBatteryDetail = false }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .foregroundStyle(PopoverColor.text)
             .background(PopoverBackdrop())
     }
 
@@ -104,7 +105,7 @@ struct StatusPopoverView: View {
         case .battery:
             PopoverCard {
                 batteryContent
-                Divider()
+                PopoverDivider()
                 PowerDetailsView()
             }
         case .bluetooth:
@@ -216,16 +217,16 @@ struct StatusPopoverView: View {
 
         let devices = statusStore.status.audio.connectedBluetoothOutputs
         if statusStore.status.bluetooth.isPoweredOn {
-            Divider()
+            PopoverDivider()
             if devices.isEmpty {
                 Text(localized("No Bluetooth audio devices connected"))
                     .font(PopoverFont.detail)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(PopoverColor.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .frame(height: 36)
             } else {
                 ForEach(Array(devices.enumerated()), id: \.element.uid) { index, device in
-                    if index > 0 { Divider() }
+                    if index > 0 { PopoverDivider() }
                     BluetoothDeviceRow(
                         device: device,
                         isCurrentOutput: device.uid == statusStore.status.audio.defaultOutput?.uid
@@ -383,7 +384,7 @@ struct BatteryStatusRow: View {
         HStack(spacing: 11) {
             Image(systemName: symbol)
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.primary)
+                .foregroundStyle(PopoverColor.text)
                 .frame(width: 28, height: 28)
                 .background(SettingsGlass.wash, in: Circle())
 
@@ -395,21 +396,21 @@ struct BatteryStatusRow: View {
                     if let trailingValue {
                         Text(trailingValue)
                             .font(PopoverFont.detail)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(PopoverColor.secondary)
                             .monospacedDigit()
                     }
                 }
                 HStack(spacing: 6) {
                     Text(detail)
                         .font(PopoverFont.detail)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PopoverColor.secondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.72)
                     if let secondaryDetail {
                         Spacer(minLength: 0)
                         Text(secondaryDetail)
                             .font(PopoverFont.detail)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(PopoverColor.secondary)
                             .monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.72)
@@ -420,7 +421,7 @@ struct BatteryStatusRow: View {
             if showsDisclosure {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(PopoverColor.tertiary)
             }
         }
         .frame(height: 36)
@@ -687,12 +688,12 @@ private struct BluetoothSummaryRow: View {
                     .font(PopoverFont.title)
                 Text(state)
                     .font(PopoverFont.detail)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(PopoverColor.secondary)
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
                 .font(.system(size: 9, weight: .semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(PopoverColor.tertiary)
         }
         .frame(height: 36)
         .contentShape(Rectangle())
@@ -711,7 +712,7 @@ private struct CallModeNotice: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(.orange)
             Text(localized("Reduced sound quality while this headset’s microphone is in use. Using another microphone restores it."))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(PopoverColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .font(PopoverFont.note)
@@ -728,7 +729,7 @@ private struct BluetoothDeviceRow: View {
         HStack(spacing: 10) {
             Image(systemName: device.airPodsSymbol ?? "headphones")
                 .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(PopoverColor.secondary)
                 .frame(width: 28)
             Text(device.name)
                 .font(PopoverFont.body)

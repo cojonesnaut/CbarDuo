@@ -266,10 +266,10 @@ struct BlockedSitesRow: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(localized("Enable DPI"))
-                    .font(PopoverFont.row)
+                    .font(PopoverFont.toggle)
                 Text(blockedSites.status == .on ? blockedSites.statusDetail : blockedSites.statusTitle)
-                    .font(PopoverFont.note)
-                    .foregroundStyle(.secondary)
+                    .font(PopoverFont.toggleNote)
+                    .foregroundStyle(PopoverColor.secondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 8)

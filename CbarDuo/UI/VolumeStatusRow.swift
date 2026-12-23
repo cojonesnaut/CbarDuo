@@ -26,7 +26,7 @@ struct VolumeStatusRow: View {
         } else {
             Text(hasOutputDevice ? localized("Controlled by device") : localized("Volume unavailable"))
                 .font(PopoverFont.note)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(PopoverColor.secondary)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
         }

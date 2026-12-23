@@ -23,7 +23,7 @@ struct NetworkDetailView: View {
         ) {
             if blockedSites.config.lastMode != nil {
                 BlockedSitesRow()
-                Divider()
+                PopoverDivider()
             }
 
             NetworkTrafficGraph(
@@ -43,7 +43,7 @@ struct NetworkDetailView: View {
                 rateRow(localized("Upload"), color: Self.uploadColor, value: current?.upload ?? 0)
             }
 
-            Divider()
+            PopoverDivider()
 
             VStack(spacing: 0) {
                 infoRow(localized("Connection"), connectionText(network))
@@ -53,7 +53,7 @@ struct NetworkDetailView: View {
                 infoRow(localized("IP Address"), network.isConnected ? (displayedIPAddress ?? "–") : "–")
             }
 
-            Divider()
+            PopoverDivider()
 
             Button(action: onOpenNetworkSettings) {
                 Text(localized("Network Settings…"))
@@ -83,7 +83,7 @@ struct NetworkDetailView: View {
             Spacer(minLength: 8)
             Text(NetworkRateFormatter.rate(value))
                 .font(PopoverFont.value)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(PopoverColor.secondary)
                 .monospacedDigit()
         }
         .frame(height: 24)
@@ -97,7 +97,7 @@ struct NetworkDetailView: View {
             Spacer(minLength: 8)
             Text(value)
                 .font(PopoverFont.value)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(PopoverColor.secondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .textSelection(.enabled)

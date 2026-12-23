@@ -26,10 +26,31 @@ enum PopoverFont {
     static let value = Font.system(size: 11, weight: .medium)
     /// Explanations under a row.
     static let note = Font.system(size: 10.5)
+    /// The name of a switch, and what it does.
+    static let toggle = Font.system(size: 12, weight: .semibold)
+    static let toggleNote = Font.system(size: 10)
     /// Icons in rows.
     static let listIcon = Font.system(size: 11, weight: .regular)
     /// Disclosure chevrons and checkmarks.
     static let accessory = Font.system(size: 9, weight: .semibold)
+}
+
+/// Text colors, the same on every tab: names in `text`; values, notes and icons
+/// in `secondary`. Not SwiftUI's own `.secondary`, which glass makes much
+/// fainter.
+enum PopoverColor {
+    /// Not quite solid: glass turns solid text pure white, which glares.
+    static let text = Color.primary.opacity(0.99)
+    static let secondary = Color.primary.opacity(0.79)
+    static let tertiary = Color.primary.opacity(0.5)
+    static let divider = Color.primary.opacity(0.12)
+}
+
+/// Hairline between the parts of a card.
+struct PopoverDivider: View {
+    var body: some View {
+        PopoverColor.divider.frame(height: 1)
+    }
 }
 
 /// The soft tint Settings has on its glass, over the popover's own.
@@ -69,7 +90,7 @@ struct PopoverCard<Content: View>: View {
                     if let value {
                         Text(value)
                             .font(PopoverFont.value)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(PopoverColor.secondary)
                             .monospacedDigit()
                     }
                 }
@@ -96,7 +117,7 @@ struct PopoverStatusPill: View {
             Text(text)
         }
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(PopoverColor.secondary)
         .padding(.horizontal, 9)
         .padding(.vertical, 3)
         .background(SettingsGlass.wash, in: Capsule())
@@ -268,7 +289,7 @@ private struct PopoverTabButton: View {
         Button(action: action) {
             PopoverTabIcon(tab: tab, size: 15)
                 .symbolVariant(isSelected ? .fill : .none)
-                .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+                .foregroundStyle(isSelected ? Color.accentColor : PopoverColor.secondary)
                 .frame(maxWidth: .infinity, minHeight: 34)
                 .contentShape(Rectangle())
         }

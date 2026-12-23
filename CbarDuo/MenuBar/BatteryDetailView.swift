@@ -20,7 +20,7 @@ struct BatteryDetailView: View {
                     title: localized("Power Source"),
                     value: battery.isPluggedIn ? localized("Power Adapter") : localized("Battery")
                 )
-                Divider()
+                PopoverDivider()
                 infoRow(title: summary.detail, value: summary.secondaryDetail ?? "")
             }
 
@@ -38,10 +38,10 @@ struct BatteryDetailView: View {
                         Spacer(minLength: 8)
                         Text(battery.isLowPowerModeEnabled ? localized("On") : localized("Off"))
                             .font(PopoverFont.detail)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(PopoverColor.secondary)
                         Image(systemName: "chevron.right")
                             .font(.system(size: 9, weight: .semibold))
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(PopoverColor.tertiary)
                     }
                     .frame(height: 32)
                     .contentShape(Rectangle())
@@ -56,7 +56,7 @@ struct BatteryDetailView: View {
                         infoRow(title: localized("Maximum Capacity"), value: localized("%d%%", percent))
                     }
                     if health.maximumCapacityPercent != nil, health.cycleCount != nil {
-                        Divider()
+                        PopoverDivider()
                     }
                     if let cycles = health.cycleCount {
                         infoRow(title: localized("Cycle Count"), value: "\(cycles)")
@@ -109,7 +109,7 @@ struct BatteryDetailView: View {
             Spacer(minLength: 8)
             Text(value)
                 .font(PopoverFont.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(PopoverColor.secondary)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)

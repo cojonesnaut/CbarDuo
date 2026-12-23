@@ -39,13 +39,13 @@ struct AudioDevicePanel<Slider: View>: View {
                 } else {
                     Text(emptyText)
                         .font(PopoverFont.note)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PopoverColor.secondary)
                 }
 
                 slider
             }
 
-            Divider()
+            PopoverDivider()
 
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(otherDevices) { device in
@@ -54,7 +54,7 @@ struct AudioDevicePanel<Slider: View>: View {
                     } label: {
                         HStack(spacing: 10) {
                             AudioDeviceIcon(device: device, isInput: isInput)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(PopoverColor.secondary)
                                 .frame(width: 20)
                             Text(device.name)
                                 .font(PopoverFont.row)
@@ -72,7 +72,7 @@ struct AudioDevicePanel<Slider: View>: View {
                 if switchFailed {
                     Text(failureText)
                         .font(PopoverFont.note)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PopoverColor.secondary)
                         .padding(.vertical, 4)
                 }
 
@@ -80,12 +80,12 @@ struct AudioDevicePanel<Slider: View>: View {
                     HStack(spacing: 10) {
                         Image(systemName: "gearshape")
                             .font(PopoverFont.listIcon)
+                            .foregroundStyle(PopoverColor.secondary)
                             .frame(width: 20)
                         Text(localized("Sound Settings…"))
                             .font(PopoverFont.row)
                         Spacer(minLength: 0)
                     }
-                    .foregroundStyle(.secondary)
                     .frame(height: 28)
                     .contentShape(Rectangle())
                 }
