@@ -6,7 +6,12 @@ import SystemConfiguration
 protocol SystemProxySetting: Sendable {
     /// Whoever else has a proxy set, as "address:port"; nil when nobody does.
     func otherProxy() -> String?
-    func turnOn(_ script: URL) -> Bool
+    /// The connections in use now; none without a network.
+    func connections() -> [String]
+    /// Returns the connections that took it.
+    func turnOn(_ script: URL) -> [String]
+    /// Whether all of these still have it switched on.
+    func isOn(_ script: URL, for connections: [String]) -> Bool
     /// Puts back what was there before. Does nothing if it was never on.
     func turnOff()
 }
@@ -35,6 +40,8 @@ struct AutomaticProxySetting: SystemProxySetting {
         if settings["ProxyAutoConfigEnable"] as? Int == 1, let address = settings["ProxyAutoConfigURLString"] as? String, !isOurs(address) {
             return URL(string: address)?.host() ?? address
         }
+        // Company networks hand out their proxy this way. macOS leaves it off.
+        if settings["ProxyAutoDiscoveryEnable"] as? Int == 1 { return "Auto Proxy Discovery" }
         return nil
     }
 
@@ -44,19 +51,27 @@ struct AutomaticProxySetting: SystemProxySetting {
         return UUID(uuidString: url.deletingPathExtension().lastPathComponent) != nil
     }
 
-    func turnOn(_ script: URL) -> Bool {
-        let services = NetworkServices.active()
-        guard !services.isEmpty else { return false }
+    func connections() -> [String] { NetworkServices.active() }
+
+    func isOn(_ script: URL, for connections: [String]) -> Bool {
+        connections.allSatisfy {
+            Self.parse(NetworkServices.setup("-getautoproxyurl", $0).output) == Saved(address: script.absoluteString, isOn: true)
+        }
+    }
+
+    func turnOn(_ script: URL) -> [String] {
+        let services = connections()
+        guard !services.isEmpty else { return [] }
         var saved = load() ?? [:]
         for service in services where saved[service] == nil {
             var before = Self.parse(NetworkServices.setup("-getautoproxyurl", service).output)
             if before.address.map(Self.isOurs) == true { before = Saved(address: nil, isOn: false) }
             saved[service] = before
         }
-        guard store(saved) else { return false }
+        guard store(saved) else { return [] }
         // A connection that doesn't take it, such as some VPNs, isn't a failure
         // as long as another one does.
-        return services.map { NetworkServices.setup("-setautoproxyurl", $0, script.absoluteString).succeeded }.contains(true)
+        return services.filter { NetworkServices.setup("-setautoproxyurl", $0, script.absoluteString).succeeded }
     }
 
     func turnOff() {

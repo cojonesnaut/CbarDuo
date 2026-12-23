@@ -235,7 +235,7 @@ extension BlockedSites {
     var statusTitle: String {
         switch status {
         case .off: localized("Off")
-        case .waiting: localized("Waiting")
+        case .waiting, .offline: localized("Waiting")
         case .starting: localized("Starting…")
         case .on: localized("On")
         case .paused: localized("Paused")
@@ -248,6 +248,7 @@ extension BlockedSites {
         switch status {
         case .off: return localized("Opens sites your network blocks, without a VPN.")
         case .waiting: return localized("Turns on when it is needed.")
+        case .offline: return localized("Continues when there is a network connection.")
         case .starting, .on:
             guard let reason else { return localized("The listed sites are being opened.") }
             return localized("On because of %@.", reason)

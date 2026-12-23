@@ -329,3 +329,4 @@
 "macOS didn’t accept the proxy setting." = "macOS не приняла настройку прокси.";
 "Test" = "Проверка";
 "Enable DPI" = "Включить DPI";
+"Continues when there is a network connection." = "Продолжит, когда появится подключение к сети.";

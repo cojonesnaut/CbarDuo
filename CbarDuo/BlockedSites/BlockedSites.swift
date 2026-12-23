@@ -16,7 +16,9 @@ private final class OrderedSetting: SystemProxySetting, @unchecked Sendable {
     }
 
     func otherProxy() -> String? { setting.otherProxy() }
-    func turnOn(_ script: URL) -> Bool { lock.withLock { isClosed ? false : setting.turnOn(script) } }
+    func connections() -> [String] { setting.connections() }
+    func turnOn(_ script: URL) -> [String] { lock.withLock { isClosed ? [] : setting.turnOn(script) } }
+    func isOn(_ script: URL, for connections: [String]) -> Bool { setting.isOn(script, for: connections) }
     func turnOff() { lock.withLock { setting.turnOff() } }
 
     func close() {
@@ -42,6 +44,8 @@ final class BlockedSites: ObservableObject {
         case waiting
         case starting
         case on
+        /// No network, so nothing to set yet; carries on when there is one.
+        case offline
         /// Someone else has a proxy set; carries on when they are done.
         case paused(otherProxy: String)
         case failed
@@ -186,10 +190,14 @@ final class BlockedSites: ObservableObject {
         if config.mode == .automatic { evaluate() }
     }
 
-    private func networkSettingsChanged() {
+    /// Called by `monitor`; tests call it themselves.
+    func networkSettingsChanged() {
         guard isWanted else { return }
         // Another proxy came or went, or another connection is in use now.
-        enqueue { await self.turnOn() }
+        enqueue {
+            await SecureLookup.shared.forget()
+            await self.turnOn()
+        }
     }
 
     private func restart() {
@@ -214,7 +222,8 @@ final class BlockedSites: ObservableObject {
         let system = system
         if let other = await Task.detached(operation: { system.otherProxy() }).value {
             await Task.detached { system.turnOff() }.value
-            stopProxyUnlessNeeded()
+            // The other proxy doesn't see what relaunched apps do.
+            if relaunching == 0, relaunched.isEmpty { proxy.stop() }
             pointedAt = nil
             if isWanted { status = .paused(otherProxy: other) }
             return
@@ -224,36 +233,52 @@ final class BlockedSites: ObservableObject {
         do {
             try await proxy.start()
         } catch {
-            status = .failed
-            return
+            return await giveUp()
         }
         await pointSystemHere()
     }
 
-    /// The script's address and the connections macOS was last told about.
-    private var pointedAt: (address: URL, services: [String])?
+    /// The script's address, the connections it was set for, and the ones that
+    /// took it.
+    private var pointedAt: (address: URL, connections: [String], accepted: [String])?
     private var scriptVersion = 0
+    /// When it was last set again after someone else had switched it off.
+    private var setAgain: [Date] = []
 
     private func pointSystemHere() async {
         guard isWanted, let script = proxy.scriptURL else { return }
         let domains = config.routes.domains
-        let services = await Task.detached { NetworkServices.active() }.value
+        let system = system
+        let connections = await Task.detached { system.connections() }.value
+        guard isWanted else { return }
+        // Everything stays ready for when there is a network again.
+        guard !connections.isEmpty else { return status = .offline }
         if lastDomains != domains { scriptVersion += 1; lastDomains = domains }
         let address = script.appending(queryItems: [URLQueryItem(name: "v", value: String(scriptVersion))])
-        // Setting it again would only report another change.
-        if let pointedAt, pointedAt.address == address, pointedAt.services == services { return status = .on }
-        let system = system
+        if let pointedAt, pointedAt.address == address, pointedAt.connections == connections {
+            // Setting it again would only report another change.
+            let isStillOn = await Task.detached { system.isOn(address, for: pointedAt.accepted) }.value
+            guard isWanted else { return }
+            if isStillOn { return status = .on }
+            // Someone else switched it off, as some VPNs do when they connect.
+            // Not over and over, though, against something that insists.
+            setAgain.removeAll { now().timeIntervalSince($0) > 60 }
+            guard setAgain.count < 3 else { return status = .failed }
+            setAgain.append(now())
+        }
         let accepted = await Task.detached { system.turnOn(address) }.value
         guard isWanted else { return }
-        if accepted {
-            pointedAt = (address, services)
-            status = .on
-        } else {
-            await Task.detached { system.turnOff() }.value
-            stopProxyUnlessNeeded()
-            pointedAt = nil
-            status = .failed
-        }
+        guard !accepted.isEmpty else { return await giveUp() }
+        pointedAt = (address, connections, accepted)
+        status = .on
+    }
+
+    private func giveUp() async {
+        let system = system
+        await Task.detached { system.turnOff() }.value
+        stopProxyUnlessNeeded()
+        pointedAt = nil
+        if isWanted { status = .failed }
     }
 
     private var lastDomains: [String] = []

@@ -310,3 +310,4 @@
 "macOS didn’t accept the proxy setting." = "macOS n’a pas accepté le réglage du proxy.";
 "Test" = "Test";
 "Enable DPI" = "Activer DPI";
+"Continues when there is a network connection." = "Reprendra dès qu’une connexion réseau sera disponible.";

@@ -10,35 +10,63 @@ actor SecureLookup {
 
     /// Cloudflare, then Google. Reached by address, so nothing has to be looked
     /// up first; their certificates cover those addresses.
-    private static let resolvers = ["https://1.1.1.1/dns-query", "https://8.8.8.8/resolve"]
+    static let resolvers = ["https://1.1.1.1/dns-query", "https://8.8.8.8/resolve"]
+    /// How long one that didn't answer is left alone. Networks that block sites
+    /// often block these too, and every site would wait for them again.
+    static let rest: TimeInterval = 300
 
-    private var known: [String: (address: String, until: Date)] = [:]
+    private let fetch: @Sendable (URLRequest) async throws -> (Data, URLResponse)
+    private var known: [String: (addresses: [String], until: Date)] = [:]
+    private var resting: [String: Date] = [:]
+    private var asking: [String: Task<[String], Never>] = [:]
 
-    private let session: URLSession = {
+    init(fetch: (@Sendable (URLRequest) async throws -> (Data, URLResponse))? = nil) {
         let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = 4
+        configuration.timeoutIntervalForRequest = 3
         // Never through the proxy that is asking.
         configuration.connectionProxyDictionary = [:]
-        return URLSession(configuration: configuration)
-    }()
+        let session = URLSession(configuration: configuration)
+        self.fetch = fetch ?? { try await session.data(for: $0) }
+    }
 
-    /// Nil when neither answers; the system's own lookup is used then.
-    func address(of host: String) async -> String? {
-        if let entry = known[host], entry.until > Date() { return entry.address }
-        for resolver in Self.resolvers {
+    /// Where the site is, best first: what the resolvers say, or this Mac's own
+    /// lookup when neither can be reached.
+    func addresses(of host: String) async -> [String] {
+        if let entry = known[host], entry.until > Date() { return entry.addresses }
+        // An app opens several connections at once; one question is enough.
+        if let task = asking[host] { return await task.value }
+        let task = Task { await ask(for: host) }
+        asking[host] = task
+        defer { asking[host] = nil }
+        return await task.value
+    }
+
+    /// After none of a site's addresses worked, or on another network.
+    func forget(_ host: String? = nil) {
+        if let host {
+            known[host] = nil
+        } else {
+            known = [:]
+            resting = [:]
+        }
+    }
+
+    private func ask(for host: String) async -> [String] {
+        for resolver in Self.resolvers where resting[resolver].map({ $0 < Date() }) ?? true {
             guard var url = URLComponents(string: resolver) else { continue }
             url.queryItems = [URLQueryItem(name: "name", value: host), URLQueryItem(name: "type", value: "A")]
             guard let url = url.url else { continue }
             var request = URLRequest(url: url)
             request.setValue("application/dns-json", forHTTPHeaderField: "Accept")
-            guard let (data, response) = try? await session.data(for: request),
-                  (response as? HTTPURLResponse)?.statusCode == 200,
-                  let found = Self.address(in: data)
-            else { continue }
-            known[host] = (found.address, Date().addingTimeInterval(min(max(found.lifetime, 30), 3600)))
-            return found.address
+            guard let (data, response) = try? await fetch(request) else {
+                resting[resolver] = Date().addingTimeInterval(Self.rest)
+                continue
+            }
+            guard (response as? HTTPURLResponse)?.statusCode == 200, let found = Self.addresses(in: data) else { continue }
+            known[host] = (found.addresses, Date().addingTimeInterval(min(max(found.lifetime, 30), 3600)))
+            return found.addresses
         }
-        return nil
+        return await Self.systemAddress(of: host).map { [$0] } ?? []
     }
 
     /// What this Mac's own lookup says. Connecting to an address instead of a
@@ -60,7 +88,7 @@ actor SecureLookup {
         }
     }
 
-    static func address(in data: Data) -> (address: String, lifetime: Double)? {
+    static func addresses(in data: Data) -> (addresses: [String], lifetime: Double)? {
         struct Reply: Decodable {
             struct Record: Decodable {
                 let type: Int
@@ -70,7 +98,8 @@ actor SecureLookup {
             let Answer: [Record]?
         }
         // Type 1 is an address; aliases on the way to it are listed too.
-        guard let record = try? JSONDecoder().decode(Reply.self, from: data).Answer?.first(where: { $0.type == 1 }) else { return nil }
-        return (record.data, record.TTL ?? 300)
+        let records = (try? JSONDecoder().decode(Reply.self, from: data))?.Answer?.filter { $0.type == 1 } ?? []
+        guard !records.isEmpty else { return nil }
+        return (records.map(\.data), records.compactMap(\.TTL).min() ?? 300)
     }
 }

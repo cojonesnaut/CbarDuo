@@ -329,3 +329,4 @@
 "macOS didn’t accept the proxy setting." = "macOS 未接受代理设置。";
 "Test" = "测试";
 "Enable DPI" = "启用 DPI";
+"Continues when there is a network connection." = "有网络连接时会继续。";

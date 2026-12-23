@@ -325,3 +325,4 @@
 "macOS didn’t accept the proxy setting." = "macOS ไม่ยอมรับการตั้งค่าพร็อกซี";
 "Test" = "ทดสอบ";
 "Enable DPI" = "เปิดใช้ DPI";
+"Continues when there is a network connection." = "จะทำงานต่อเมื่อมีการเชื่อมต่อเครือข่าย";

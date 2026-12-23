@@ -116,6 +116,7 @@ final class LocalizationTests: XCTestCase {
         "Add a site first.",
         "Opens sites your network blocks, without a VPN.",
         "Turns on when it is needed.",
+        "Continues when there is a network connection.",
         "The listed sites are being opened.",
         "On because of %@.",
         "Another app is using the proxy setting (%@). Continues when it stops.",

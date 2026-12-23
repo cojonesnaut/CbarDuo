@@ -309,3 +309,4 @@
 "macOS didn’t accept the proxy setting." = "macOS proxy ayarını kabul etmedi.";
 "Test" = "Test";
 "Enable DPI" = "DPI’ı Etkinleştir";
+"Continues when there is a network connection." = "Ağ bağlantısı olunca devam eder.";
