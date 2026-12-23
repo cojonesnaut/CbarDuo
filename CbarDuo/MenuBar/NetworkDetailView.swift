@@ -16,21 +16,14 @@ struct NetworkDetailView: View {
     var body: some View {
         let network = statusStore.status.network
         let current = network.isConnected ? traffic.current : nil
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text(localized("Network"))
-                    .font(PopoverFont.title)
-                Spacer(minLength: 8)
-                Text(NetworkRateFormatter.rate((current?.download ?? 0) + (current?.upload ?? 0)))
-                    .font(PopoverFont.body)
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-            }
-            .padding(.horizontal, 4)
-
+        PopoverCard(
+            title: localized("Network"),
+            symbol: "network",
+            value: NetworkRateFormatter.rate((current?.download ?? 0) + (current?.upload ?? 0))
+        ) {
             if blockedSites.config.lastMode != nil {
                 BlockedSitesRow()
-                divider
+                Divider()
             }
 
             NetworkTrafficGraph(
@@ -42,7 +35,7 @@ struct NetworkDetailView: View {
             .frame(height: 58)
             .padding(.horizontal, 6)
             .padding(.vertical, 8)
-            .background(PopoverCardBackground(radius: 10))
+            .background(SettingsGlass.wash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .accessibilityHidden(true)
 
             VStack(spacing: 0) {
@@ -50,7 +43,7 @@ struct NetworkDetailView: View {
                 rateRow(localized("Upload"), color: Self.uploadColor, value: current?.upload ?? 0)
             }
 
-            divider
+            Divider()
 
             VStack(spacing: 0) {
                 infoRow(localized("Connection"), connectionText(network))
@@ -60,7 +53,7 @@ struct NetworkDetailView: View {
                 infoRow(localized("IP Address"), network.isConnected ? (displayedIPAddress ?? "–") : "–")
             }
 
-            divider
+            Divider()
 
             Button(action: onOpenNetworkSettings) {
                 Text(localized("Network Settings…"))
@@ -69,7 +62,6 @@ struct NetworkDetailView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, 4)
         }
     }
 
@@ -79,13 +71,6 @@ struct NetworkDetailView: View {
         if MarketingCaptureMode.isEnabled { return "192.168.1.20" }
         #endif
         return traffic.ipAddress
-    }
-
-    private var divider: some View {
-        Rectangle()
-            .fill(PopoverStyle.divider)
-            .frame(height: 1)
-            .padding(.horizontal, 4)
     }
 
     private func rateRow(_ title: String, color: Color, value: Double) -> some View {
@@ -101,7 +86,6 @@ struct NetworkDetailView: View {
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
         }
-        .padding(.horizontal, 4)
         .frame(height: 24)
         .accessibilityElement(children: .combine)
     }
@@ -118,7 +102,6 @@ struct NetworkDetailView: View {
                 .truncationMode(.middle)
                 .textSelection(.enabled)
         }
-        .padding(.horizontal, 4)
         .frame(height: 24)
         .accessibilityElement(children: .combine)
     }

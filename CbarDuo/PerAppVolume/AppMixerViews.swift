@@ -65,7 +65,6 @@ struct RecordingAppsSection: View {
                             .font(PopoverFont.listIcon)
                             .foregroundStyle(.orange)
                     }
-                    .padding(.horizontal, 4)
                     .frame(height: 26)
                     .accessibilityElement(children: .combine)
                 }
@@ -179,7 +178,7 @@ private struct AppMixerRow: View {
                         .help(localized("Stop playing to this device"))
                         .accessibilityLabel(localized("Stop playing to this device"))
                     }
-                    .foregroundStyle(SettingsStyle.accent)
+                    .foregroundStyle(Color.accentColor)
                     if let volume = engine.routeVolume(forUID: uid) {
                         RouteDeviceSlider(controller: volume)
                     }
@@ -188,7 +187,7 @@ private struct AppMixerRow: View {
         }
         .padding(8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(SettingsStyle.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Color.accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     private func sliderSymbol(_ entry: AppVolume) -> String {

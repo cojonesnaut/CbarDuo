@@ -6,11 +6,6 @@ import SwiftUI
 // everything else is monochrome. The layout follows Lithe's window — see
 // THIRD_PARTY_NOTICES.md.
 
-/// The accent and switch used in the popover.
-enum SettingsStyle {
-    static let accent = Color(red: 0.64, green: 0.29, blue: 0.75)
-}
-
 extension Color {
     static func adaptive(light: NSColor, dark: NSColor) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in

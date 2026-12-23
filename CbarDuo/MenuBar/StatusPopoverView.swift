@@ -55,6 +55,7 @@ struct StatusPopoverView: View {
                 if !isShown { showingBatteryDetail = false }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background(PopoverBackdrop())
     }
 
     private var panelContent: some View {
@@ -99,16 +100,15 @@ struct StatusPopoverView: View {
         // Vorssaint-style card with its own type scale.
         case .system:
             SystemDetailView(onOpenActivityMonitor: openActivityMonitor)
-        case .battery, .bluetooth:
-            PopoverSection(title: tab.wrappedValue.title) {
-                switch tab.wrappedValue {
-                case .battery:
-                    batteryContent
-                    PopoverDivider()
-                    PowerDetailsView()
-                default: bluetoothContent
-                }
+        // Their first row says what the card is about.
+        case .battery:
+            PopoverCard {
+                batteryContent
+                Divider()
+                PowerDetailsView()
             }
+        case .bluetooth:
+            PopoverCard { bluetoothContent }
         }
 
         #if DEBUG
@@ -132,10 +132,9 @@ struct StatusPopoverView: View {
     // MARK: Tab content
 
     private var volumeContent: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: PopoverStyle.spacing) {
             outputPanel
-            PopoverDivider()
-            AppMixerSection()
+            PopoverCard { AppMixerSection() }
         }
     }
 
@@ -164,12 +163,10 @@ struct StatusPopoverView: View {
     }
 
     private var micContent: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: PopoverStyle.spacing) {
             inputPanel
-            PopoverDivider()
-            KeepMicrophoneRow(isOn: $keepsMicrophone)
-            PopoverDivider()
-            RecordingAppsSection()
+            PopoverCard { KeepMicrophoneRow(isOn: $keepsMicrophone) }
+            PopoverCard { RecordingAppsSection() }
         }
     }
 
@@ -219,17 +216,16 @@ struct StatusPopoverView: View {
 
         let devices = statusStore.status.audio.connectedBluetoothOutputs
         if statusStore.status.bluetooth.isPoweredOn {
-            PopoverDivider()
+            Divider()
             if devices.isEmpty {
                 Text(localized("No Bluetooth audio devices connected"))
                     .font(PopoverFont.detail)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 10)
                     .frame(height: 36)
             } else {
                 ForEach(Array(devices.enumerated()), id: \.element.uid) { index, device in
-                    if index > 0 { PopoverDivider() }
+                    if index > 0 { Divider() }
                     BluetoothDeviceRow(
                         device: device,
                         isCurrentOutput: device.uid == statusStore.status.audio.defaultOutput?.uid
@@ -389,30 +385,30 @@ struct BatteryStatusRow: View {
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.primary)
                 .frame(width: 28, height: 28)
-                .background(.primary.opacity(0.12), in: Circle())
+                .background(SettingsGlass.wash, in: Circle())
 
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 8) {
                     Text(localized("Battery"))
-                        .font(.system(size: 12.5, weight: .semibold))
+                        .font(PopoverFont.title)
                     Spacer(minLength: 8)
                     if let trailingValue {
                         Text(trailingValue)
-                            .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                            .font(PopoverFont.detail)
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                     }
                 }
                 HStack(spacing: 6) {
                     Text(detail)
-                        .font(.system(size: 10.5))
+                        .font(PopoverFont.detail)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.72)
                     if let secondaryDetail {
                         Spacer(minLength: 0)
                         Text(secondaryDetail)
-                            .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                            .font(PopoverFont.detail)
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                             .lineLimit(1)
@@ -427,8 +423,7 @@ struct BatteryStatusRow: View {
                     .foregroundStyle(.tertiary)
             }
         }
-        .padding(.horizontal, 10)
-        .frame(height: 48)
+        .frame(height: 36)
         .popoverCardBackground(cornerRadius: 11, fillOpacity: 0.045)
     }
 
@@ -685,13 +680,13 @@ private struct BluetoothSummaryRow: View {
                 .stroke(style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
                 .frame(width: 8, height: 13)
                 .frame(width: 28, height: 28)
-                .background(.primary.opacity(0.12), in: Circle())
+                .background(SettingsGlass.wash, in: Circle())
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(localized("Bluetooth"))
-                    .font(.system(size: 12.5, weight: .semibold))
+                    .font(PopoverFont.title)
                 Text(state)
-                    .font(.system(size: 10.5))
+                    .font(PopoverFont.detail)
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 8)
@@ -699,8 +694,7 @@ private struct BluetoothSummaryRow: View {
                 .font(.system(size: 9, weight: .semibold))
                 .foregroundStyle(.tertiary)
         }
-        .padding(.horizontal, 10)
-        .frame(height: 48)
+        .frame(height: 36)
         .contentShape(Rectangle())
     }
 
@@ -737,18 +731,17 @@ private struct BluetoothDeviceRow: View {
                 .foregroundStyle(.secondary)
                 .frame(width: 28)
             Text(device.name)
-                .font(.system(size: 12))
+                .font(PopoverFont.body)
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer(minLength: 8)
             if isCurrentOutput {
                 Text(localized("Output"))
-                    .font(.system(size: 10.5, weight: .medium))
-                    .foregroundStyle(SettingsStyle.accent)
+                    .font(PopoverFont.detail)
+                    .foregroundStyle(Color.accentColor)
             }
         }
-        .padding(.horizontal, 10)
-        .frame(height: 36)
+        .frame(height: 28)
         .accessibilityElement(children: .combine)
     }
 }

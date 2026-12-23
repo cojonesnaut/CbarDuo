@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Output or input devices, laid out like Fader: a card with the current
-/// device (accent icon, bold name, checkmark) and its level slider, then the
-/// other devices as a plain list where one click switches to that device.
+/// Output or input devices in a card: the current device (accent icon, bold
+/// name, checkmark) and its level slider, then the other devices as a plain
+/// list where one click switches to that device.
 struct AudioDevicePanel<Slider: View>: View {
     let title: String
     let current: AudioDeviceStatus?
@@ -17,25 +17,22 @@ struct AudioDevicePanel<Slider: View>: View {
     @State private var switchFailed = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        PopoverCard(title: title, symbol: isInput ? "mic" : "speaker.wave.2") {
             VStack(alignment: .leading, spacing: 10) {
-                Text(title)
-                    .font(PopoverFont.title)
-                    .accessibilityAddTraits(.isHeader)
-
                 if let current {
                     HStack(spacing: 10) {
                         AudioDeviceIcon(device: current, isInput: isInput)
-                            .foregroundStyle(SettingsStyle.accent)
+                            .foregroundStyle(Color.accentColor)
                             .frame(width: 20)
                         Text(current.name)
                             .font(PopoverFont.body.weight(.semibold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .truncationMode(.tail)
                         Spacer(minLength: 8)
                         Image(systemName: "checkmark")
                             .font(.system(size: 10.5, weight: .semibold))
-                            .foregroundStyle(SettingsStyle.accent)
+                            .foregroundStyle(Color.accentColor)
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isSelected)
@@ -47,9 +44,8 @@ struct AudioDevicePanel<Slider: View>: View {
 
                 slider
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(PopoverCardBackground())
+
+            Divider()
 
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(otherDevices) { device in
@@ -63,10 +59,10 @@ struct AudioDevicePanel<Slider: View>: View {
                             Text(device.name)
                                 .font(PopoverFont.body)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .truncationMode(.tail)
                             Spacer(minLength: 0)
                         }
-                        .padding(.horizontal, 12)
                         .frame(height: 28)
                         .contentShape(Rectangle())
                     }
@@ -77,7 +73,6 @@ struct AudioDevicePanel<Slider: View>: View {
                     Text(failureText)
                         .font(PopoverFont.detail)
                         .foregroundStyle(.secondary)
-                        .padding(.horizontal, 12)
                         .padding(.vertical, 4)
                 }
 
@@ -91,7 +86,6 @@ struct AudioDevicePanel<Slider: View>: View {
                         Spacer(minLength: 0)
                     }
                     .foregroundStyle(.secondary)
-                    .padding(.horizontal, 12)
                     .frame(height: 28)
                     .contentShape(Rectangle())
                 }

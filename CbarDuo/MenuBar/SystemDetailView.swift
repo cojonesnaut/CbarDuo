@@ -1,9 +1,9 @@
 import AppKit
 import SwiftUI
 
-/// The popover's System tab, styled like Vorssaint's System card: small
-/// type, temperature tiles, colour-coded usage bars, memory with a history
-/// graph, uptime and connected USB devices, all in one bordered card.
+/// The popover's System tab, after Vorssaint's System card: small type,
+/// temperature tiles, colour-coded usage bars, memory with a history graph,
+/// uptime and connected USB devices, all in one card.
 struct SystemDetailView: View {
     let onOpenActivityMonitor: () -> Void
 
@@ -28,21 +28,16 @@ struct SystemDetailView: View {
 
     var body: some View {
         let snapshot = monitor.snapshot
-        VStack(spacing: 8) {
-            PopoverSectionLabel(title: localized("System"))
-            VStack(alignment: .leading, spacing: 10) {
-                temperatures(snapshot)
-                Divider()
-                hardwareUsage(snapshot)
-                Divider()
-                memory(snapshot)
-                Divider()
-                uptime(snapshot)
-                Divider()
-                connectedDevices(snapshot)
-            }
-            .padding(10)
-            .background(PopoverCardBackground(radius: 10))
+        PopoverCard(title: localized("System"), symbol: "cpu") {
+            temperatures(snapshot)
+            Divider()
+            hardwareUsage(snapshot)
+            Divider()
+            memory(snapshot)
+            Divider()
+            uptime(snapshot)
+            Divider()
+            connectedDevices(snapshot)
         }
         .onAppear { monitor.viewAppeared() }
         .onDisappear {
@@ -81,7 +76,7 @@ struct SystemDetailView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)
-        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.primary.opacity(0.045)))
+        .background(SettingsGlass.wash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -144,7 +139,7 @@ struct SystemDetailView: View {
     /// Accent below 60%, yellow below 85%, red above.
     private func usageColor(_ fraction: Double) -> Color {
         switch fraction {
-        case ..<0.6: SettingsStyle.accent
+        case ..<0.6: Color.accentColor
         case ..<0.85: SystemPalette.yellow(colorScheme)
         default: SystemPalette.red(colorScheme)
         }
@@ -160,8 +155,11 @@ struct SystemDetailView: View {
                 Text(localized("Pressure"))
                     .font(Fonts.row)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 if let pressure = snapshot.pressure {
                     PressurePill(level: pressure)
+                        .fixedSize()
                 }
                 Spacer(minLength: 8)
                 if let memory = snapshot.memory {
@@ -169,6 +167,8 @@ struct SystemDetailView: View {
                         .font(Fonts.value)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
             }
             .contentShape(Rectangle())

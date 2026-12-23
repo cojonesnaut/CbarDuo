@@ -280,7 +280,6 @@ struct BlockedSitesRow: View {
             .toggleStyle(.switch)
             .controlSize(.small)
         }
-        .padding(.horizontal, 4)
         .frame(minHeight: 32)
     }
 }

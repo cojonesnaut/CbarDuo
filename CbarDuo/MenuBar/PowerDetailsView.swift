@@ -39,15 +39,13 @@ struct PowerDetailsView: View {
             }
             if reading.externalConnected, let adapter = reading.adapterWatts {
                 Divider()
-                row(icon: "powerplug.fill", color: SettingsStyle.accent,
+                row(icon: "powerplug.fill", color: Color.accentColor,
                     label: localized("Adapter"), value: PowerMonitor.formatWatts(adapter),
                     caption: reading.adapterMaxWatts.map {
                         localized("%@ max", PowerMonitor.formatWatts($0))
                     } ?? localized("Plugged in"))
             }
         }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 10)
         .onAppear { monitor.viewAppeared() }
         .onDisappear {
             appsExpanded = false

@@ -77,6 +77,5 @@ struct KeepMicrophoneRow: View {
                 .controlSize(.small)
                 .accessibilityHint(localized("When Bluetooth headphones connect, keep using this microphone so they play in full quality."))
         }
-        .padding(.horizontal, 12)
     }
 }
