@@ -15,7 +15,7 @@ struct BatteryDetailView: View {
         VStack(spacing: PopoverStyle.spacing) {
             header
 
-            VStack(spacing: 0) {
+            PopoverCard {
                 infoRow(
                     title: localized("Power Source"),
                     value: battery.isPluggedIn ? localized("Power Adapter") : localized("Battery")
@@ -23,29 +23,27 @@ struct BatteryDetailView: View {
                 PopoverDivider()
                 infoRow(title: summary.detail, value: summary.secondaryDetail ?? "")
             }
-            .padding(.horizontal, 4)
-            .padding(.vertical, 2)
-            .background(PopoverCardBackground())
 
-            PopoverSection(title: localized("Energy Mode")) {
+            PopoverCard(title: localized("Energy Mode"), symbol: "bolt") {
                 Button(action: onOpenBatterySettings) {
                     HStack(spacing: 11) {
                         Image(systemName: battery.isLowPowerModeEnabled ? "battery.25percent" : "battery.100percent")
                             .font(.system(size: 13, weight: .semibold))
                             .frame(width: 28, height: 28)
-                            .background(.primary.opacity(0.12), in: Circle())
+                            .background(SettingsGlass.wash, in: Circle())
                         Text(localized("Low Power Mode"))
-                            .font(.system(size: 12.5, weight: .semibold))
+                            .font(PopoverFont.row)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                         Spacer(minLength: 8)
                         Text(battery.isLowPowerModeEnabled ? localized("On") : localized("Off"))
-                            .font(PopoverFont.detail)
-                            .foregroundStyle(.secondary)
+                            .font(PopoverFont.value)
+                            .foregroundStyle(PopoverColor.secondary)
                         Image(systemName: "chevron.right")
                             .font(.system(size: 9, weight: .semibold))
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(PopoverColor.secondary)
                     }
-                    .padding(.horizontal, 10)
-                    .frame(height: 48)
+                    .frame(height: 32)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -53,7 +51,7 @@ struct BatteryDetailView: View {
             }
 
             if let health {
-                PopoverSection(title: localized("Battery Health")) {
+                PopoverCard(title: localized("Battery Health"), symbol: "heart") {
                     if let percent = health.maximumCapacityPercent {
                         infoRow(title: localized("Maximum Capacity"), value: localized("%d%%", percent))
                     }
@@ -73,6 +71,7 @@ struct BatteryDetailView: View {
             )
             .padding(.top, 2)
         }
+        .foregroundStyle(PopoverColor.text)
         .onAppear { health = BatteryHealth.read() }
     }
 
@@ -82,8 +81,8 @@ struct BatteryDetailView: View {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 13, weight: .semibold))
                     .frame(width: 28, height: 28)
-                    .background(PopoverCardBackground(radius: 8))
-                    .contentShape(Rectangle())
+                    .settingsGlass(Circle())
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .help(localized("Back"))
@@ -105,19 +104,18 @@ struct BatteryDetailView: View {
     private func infoRow(title: String, value: String) -> some View {
         HStack(spacing: 8) {
             Text(title)
-                .font(.system(size: 12.5))
+                .font(PopoverFont.row)
+                .foregroundStyle(PopoverColor.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Spacer(minLength: 8)
             Text(value)
-                .font(.system(size: 12.5))
-                .foregroundStyle(.secondary)
+                .font(PopoverFont.value)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
-        .padding(.horizontal, 10)
-        .frame(height: 38)
+        .frame(height: 24)
         .accessibilityElement(children: .combine)
     }
 

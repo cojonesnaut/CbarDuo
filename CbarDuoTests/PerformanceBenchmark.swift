@@ -140,15 +140,10 @@ final class PerformanceBenchmark: XCTestCase {
     /// Pools of their own, so that a closed window is let go of right away, as
     /// in the app, and not when the test ends.
     private func openSettings(_ page: SettingsPage) {
-        guard let screen = NSScreen.main?.visibleFrame else { return }
         autoreleasepool {
-            let window = SettingsPresenter.makeWindow(initialPage: page)
-            // Away from the pointer: macOS holds on to the contents of a window
-            // that closes under it, about 6 MB.
-            let isPointerRight = NSEvent.mouseLocation.x > screen.midX
-            window.setFrameOrigin(NSPoint(x: isPointerRight ? screen.minX : screen.maxX - window.frame.width, y: screen.minY))
-            window.orderFrontRegardless()
-            settings = window
+            settings = SettingsPresenter.makeWindow(initialPage: page)
+            settings?.center()
+            settings?.orderFrontRegardless()
         }
     }
 

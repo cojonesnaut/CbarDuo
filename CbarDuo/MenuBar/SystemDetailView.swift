@@ -1,9 +1,9 @@
 import AppKit
 import SwiftUI
 
-/// The popover's System tab, styled like Vorssaint's System card: small
-/// type, temperature tiles, colour-coded usage bars, memory with a history
-/// graph, uptime and connected USB devices, all in one bordered card.
+/// The popover's System tab, after Vorssaint's System card: small type,
+/// temperature tiles, colour-coded usage bars, memory with a history graph,
+/// uptime and connected USB devices, all in one card.
 struct SystemDetailView: View {
     let onOpenActivityMonitor: () -> Void
 
@@ -28,21 +28,16 @@ struct SystemDetailView: View {
 
     var body: some View {
         let snapshot = monitor.snapshot
-        VStack(spacing: 8) {
-            PopoverSectionLabel(title: localized("System"))
-            VStack(alignment: .leading, spacing: 10) {
-                temperatures(snapshot)
-                Divider()
-                hardwareUsage(snapshot)
-                Divider()
-                memory(snapshot)
-                Divider()
-                uptime(snapshot)
-                Divider()
-                connectedDevices(snapshot)
-            }
-            .padding(10)
-            .background(PopoverCardBackground(radius: 10))
+        PopoverCard(title: localized("System"), symbol: "cpu") {
+            temperatures(snapshot)
+            PopoverDivider()
+            hardwareUsage(snapshot)
+            PopoverDivider()
+            memory(snapshot)
+            PopoverDivider()
+            uptime(snapshot)
+            PopoverDivider()
+            connectedDevices(snapshot)
         }
         .onAppear { monitor.viewAppeared() }
         .onDisappear {
@@ -74,14 +69,14 @@ struct SystemDetailView: View {
                 Text(title)
                     .font(.system(size: 10))
             }
-            .foregroundStyle(.secondary)
+            .foregroundStyle(PopoverColor.secondary)
             Text(value.map { localized("%d °C", Int($0.rounded())) } ?? "-")
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                .font(.system(size: 15, weight: .semibold))
                 .monospacedDigit()
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)
-        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.primary.opacity(0.045)))
+        .background(SettingsGlass.wash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -95,7 +90,7 @@ struct SystemDetailView: View {
                 Button(action: onOpenActivityMonitor) {
                     Image(systemName: "arrow.up.forward.square")
                         .font(.system(size: 10.5))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PopoverColor.secondary)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -124,7 +119,7 @@ struct SystemDetailView: View {
             chevron(expanded)
             Text(title)
                 .font(Fonts.row)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(PopoverColor.secondary)
                 .lineLimit(1)
                 // Longer translations (French "Processeur") shrink rather than truncate.
                 .minimumScaleFactor(0.75)
@@ -144,7 +139,7 @@ struct SystemDetailView: View {
     /// Accent below 60%, yellow below 85%, red above.
     private func usageColor(_ fraction: Double) -> Color {
         switch fraction {
-        case ..<0.6: SettingsStyle.accent
+        case ..<0.6: Color.accentColor
         case ..<0.85: SystemPalette.yellow(colorScheme)
         default: SystemPalette.red(colorScheme)
         }
@@ -159,16 +154,21 @@ struct SystemDetailView: View {
                 chevron($expandedMemory)
                 Text(localized("Pressure"))
                     .font(Fonts.row)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(PopoverColor.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 if let pressure = snapshot.pressure {
                     PressurePill(level: pressure)
+                        .fixedSize()
                 }
                 Spacer(minLength: 8)
                 if let memory = snapshot.memory {
                     Text(localized("%@ / %@", SystemFormat.bytes(memory.usedBytes), SystemFormat.bytes(memory.totalBytes)))
                         .font(Fonts.value)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PopoverColor.secondary)
                         .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
             }
             .contentShape(Rectangle())
@@ -200,12 +200,13 @@ struct SystemDetailView: View {
         HStack(spacing: 8) {
             Text(title)
                 .font(Fonts.secondaryRow)
+                .foregroundStyle(PopoverColor.secondary)
             Spacer(minLength: 8)
             Text(value)
                 .font(Fonts.value)
+                .foregroundStyle(PopoverColor.secondary)
                 .monospacedDigit()
         }
-        .foregroundStyle(.secondary)
         .padding(.leading, 16)
         .accessibilityElement(children: .combine)
     }
@@ -220,7 +221,7 @@ struct SystemDetailView: View {
                 .font(.system(size: 10.5, weight: .medium))
             Spacer(minLength: 0)
         }
-        .foregroundStyle(.secondary)
+        .foregroundStyle(PopoverColor.secondary)
     }
 
     private func connectedDevices(_ snapshot: SystemTabMonitor.Snapshot) -> some View {
@@ -230,15 +231,15 @@ struct SystemDetailView: View {
             } label: {
                 HStack(spacing: 8) {
                     Label(localized("Connected Devices"), systemImage: "cable.connector")
-                        .font(Fonts.value)
+                        .font(Fonts.row)
                     Spacer(minLength: 0)
                     Text("\(snapshot.devices.count)")
                         .font(Fonts.value)
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PopoverColor.secondary)
                     Image(systemName: "chevron.right")
                         .font(Fonts.chevron)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PopoverColor.secondary)
                         .rotationEffect(.degrees(expandedDevices ? 90 : 0))
                 }
                 .contentShape(Rectangle())
@@ -249,7 +250,6 @@ struct SystemDetailView: View {
                 ForEach(Array(snapshot.devices.enumerated()), id: \.offset) { _, name in
                     Text(name)
                         .font(Fonts.secondaryRow)
-                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .padding(.leading, 20)
@@ -263,14 +263,14 @@ struct SystemDetailView: View {
     private func subsectionLabel(_ text: String) -> some View {
         Text(text)
             .font(Fonts.subsection)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(PopoverColor.secondary)
     }
 
     @ViewBuilder
     private func chevron(_ expanded: Binding<Bool>?) -> some View {
         Image(systemName: "chevron.right")
             .font(Fonts.chevron)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(PopoverColor.secondary)
             .rotationEffect(.degrees(expanded?.wrappedValue == true ? 90 : 0))
             .opacity(expanded == nil ? 0.35 : 1)
     }
@@ -291,7 +291,7 @@ struct SystemDetailView: View {
             if apps.isEmpty {
                 Text(emptyText)
                     .font(Fonts.secondaryRow)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(PopoverColor.tertiary)
             }
             ForEach(apps.prefix(Self.processLimit)) { app in
                 HStack(spacing: 7) {
@@ -305,7 +305,7 @@ struct SystemDetailView: View {
                     Spacer(minLength: 8)
                     Text(app.value)
                         .font(.system(size: 10.5, weight: .medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PopoverColor.secondary)
                         .monospacedDigit()
                 }
                 .help(app.name)
@@ -453,7 +453,7 @@ struct MemoryHistoryGraph: View {
                 Text(localized("%d%%", 100))
                     .font(.system(size: 9))
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(PopoverColor.secondary)
                     .padding(.horizontal, 3)
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 3))
                     .alignmentGuide(.top) { $0[VerticalAlignment.center] }

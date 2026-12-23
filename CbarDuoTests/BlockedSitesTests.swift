@@ -10,16 +10,22 @@ final class BlockedSitesTests: XCTestCase {
         private var _accepts = true
         private var _script: URL?
         private var _log: [String] = []
+        private var _connections = ["Wi-Fi"]
         var delay: TimeInterval = 0
         var other: String? { get { lock.withLock { _other } } set { lock.withLock { _other = newValue } } }
         var accepts: Bool { get { lock.withLock { _accepts } } set { lock.withLock { _accepts = newValue } } }
         var script: URL? { lock.withLock { _script } }
         var log: [String] { lock.withLock { _log } }
+        var network: [String] { get { lock.withLock { _connections } } set { lock.withLock { _connections = newValue } } }
+        /// As if a VPN app or System Settings had done it.
+        func switchOffFromOutside() { lock.withLock { _script = nil } }
 
         func otherProxy() -> String? { other }
-        func turnOn(_ script: URL) -> Bool {
+        func connections() -> [String] { network }
+        func isOn(_ script: URL, for connections: [String]) -> Bool { self.script == script }
+        func turnOn(_ script: URL) -> [String] {
             if delay > 0 { Thread.sleep(forTimeInterval: delay) }
-            return lock.withLock { _log.append("on"); if _accepts { _script = script }; return _accepts }
+            return lock.withLock { _log.append("on"); if _accepts { _script = script }; return _accepts ? _connections : [] }
         }
         func turnOff() { lock.withLock { _log.append("off"); _script = nil } }
     }
@@ -106,6 +112,64 @@ final class BlockedSitesTests: XCTestCase {
         try await wait("paused") { sites.status == .paused(otherProxy: "127.0.0.1:18080") }
         XCTAssertFalse(setting.log.contains("on"))
         XCTAssertNil(setting.script)
+    }
+
+    func testSetsItAgainWhenSomethingElseSwitchedItOff() async throws {
+        let sites = make()
+        sites.config.mode = .on
+        try await wait("on") { sites.status == .on }
+        let script = try XCTUnwrap(setting.script)
+        setting.switchOffFromOutside()
+        sites.networkSettingsChanged()
+        try await wait("set again") { setting.script == script && sites.status == .on }
+    }
+
+    /// Against something that insists it gives up, and says so.
+    func testDoesNotFightOverTheSetting() async throws {
+        let sites = make()
+        sites.config.mode = .on
+        try await wait("on") { sites.status == .on }
+        for _ in 0..<3 {
+            setting.switchOffFromOutside()
+            sites.networkSettingsChanged()
+            try await wait("set again") { setting.script != nil }
+        }
+        setting.switchOffFromOutside()
+        let count = setting.log.count
+        for _ in 0..<5 { sites.networkSettingsChanged() }
+        try await wait("gave up") { sites.status == .failed }
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(setting.log.count, count)
+        // A while later it is worth another try.
+        time += 61
+        sites.networkSettingsChanged()
+        try await wait("on later") { sites.status == .on && setting.script != nil }
+    }
+
+    func testWaitsWithoutANetworkInsteadOfFailing() async throws {
+        setting.network = []
+        let sites = make()
+        sites.config.mode = .on
+        try await wait("offline") { sites.status == .offline }
+        XCTAssertFalse(setting.log.contains("on"))
+        setting.network = ["Wi-Fi"]
+        sites.networkSettingsChanged()
+        try await wait("on") { sites.status == .on }
+
+        // Gone again for a moment: the same script goes on.
+        let script = setting.script
+        setting.network = []
+        sites.networkSettingsChanged()
+        try await wait("offline again") { sites.status == .offline }
+        setting.network = ["Wi-Fi"]
+        sites.networkSettingsChanged()
+        try await wait("back") { sites.status == .on }
+        XCTAssertEqual(setting.script, script)
+        // Another connection gets it too.
+        let count = setting.log.count
+        setting.network = ["Ethernet", "Wi-Fi"]
+        sites.networkSettingsChanged()
+        try await wait("both") { setting.log.count == count + 1 && sites.status == .on }
     }
 
     func testRefusedSettingLeavesNothingBehind() async throws {
@@ -214,6 +278,7 @@ final class BlockedSitesTests: XCTestCase {
         XCTAssertNil(AutomaticProxySetting.otherProxy(in: ["ProxyAutoConfigEnable": 1, "ProxyAutoConfigURLString": ours]))
         XCTAssertEqual(AutomaticProxySetting.otherProxy(in: ["HTTPSEnable": 1, "HTTPSProxy": "127.0.0.1", "HTTPSPort": 18080]), "127.0.0.1:18080")
         XCTAssertEqual(AutomaticProxySetting.otherProxy(in: ["ProxyAutoConfigEnable": 1, "ProxyAutoConfigURLString": "http://wpad.example/a.pac"]), "wpad.example")
+        XCTAssertEqual(AutomaticProxySetting.otherProxy(in: ["ProxyAutoDiscoveryEnable": 1]), "Auto Proxy Discovery")
     }
 
     func testReadsWhatNetworksetupSays() {

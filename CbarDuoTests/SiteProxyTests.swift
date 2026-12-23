@@ -79,10 +79,60 @@ final class SiteProxyTests: XCTestCase {
 
     func testReadsTheAddressPastAliases() {
         let reply = Data(#"{"Status":0,"Answer":[{"name":"a","type":5,"TTL":9,"data":"b."},{"name":"b","type":1,"TTL":60,"data":"192.0.2.7"}]}"#.utf8)
-        XCTAssertEqual(SecureLookup.address(in: reply)?.address, "192.0.2.7")
-        XCTAssertEqual(SecureLookup.address(in: reply)?.lifetime, 60)
-        XCTAssertNil(SecureLookup.address(in: Data(#"{"Status":3}"#.utf8)))
-        XCTAssertNil(SecureLookup.address(in: Data("<html>".utf8)))
+        XCTAssertEqual(SecureLookup.addresses(in: reply)?.addresses, ["192.0.2.7"])
+        XCTAssertEqual(SecureLookup.addresses(in: reply)?.lifetime, 60)
+        XCTAssertNil(SecureLookup.addresses(in: Data(#"{"Status":3}"#.utf8)))
+        XCTAssertNil(SecureLookup.addresses(in: Data("<html>".utf8)))
+    }
+
+    /// Stands in for the resolvers, and counts how often each is asked.
+    private final class Resolvers: @unchecked Sendable {
+        private let lock = NSLock()
+        private var _asked: [String] = []
+        private let addresses: [String]?
+        var asked: [String] { lock.withLock { _asked } }
+
+        /// Nil when they can't be reached.
+        init(_ addresses: [String]?) { self.addresses = addresses }
+
+        var lookup: SecureLookup {
+            SecureLookup { [self] request in
+                lock.withLock { _asked.append(request.url?.host() ?? "") }
+                try await Task.sleep(for: .milliseconds(20))
+                guard let addresses, let url = request.url else { throw URLError(.timedOut) }
+                let answer = addresses.map { #"{"type":1,"TTL":60,"data":"\#($0)"}"# }.joined(separator: ",")
+                return (Data(#"{"Answer":[\#(answer)]}"#.utf8), HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+            }
+        }
+    }
+
+    /// Networks that block sites often block the resolvers too. Only the first
+    /// site may have to wait for that.
+    func testUnreachableResolversAreLeftAloneForAWhile() async {
+        let resolvers = Resolvers(nil), lookup = resolvers.lookup
+        let first = await lookup.addresses(of: "localhost")
+        XCTAssertFalse(first.isEmpty, "this Mac's own lookup takes over")
+        XCTAssertEqual(resolvers.asked, ["1.1.1.1", "8.8.8.8"])
+        for host in ["localhost", "a.localhost", "b.localhost"] { _ = await lookup.addresses(of: host) }
+        XCTAssertEqual(resolvers.asked.count, 2)
+        // Another network may let them through.
+        await lookup.forget()
+        _ = await lookup.addresses(of: "localhost")
+        XCTAssertEqual(resolvers.asked.count, 4)
+    }
+
+    func testConnectionsAtOnceShareOneQuestionAndTheAnswerIsKept() async {
+        let resolvers = Resolvers(["192.0.2.1", "192.0.2.2"]), lookup = resolvers.lookup
+        let answers = await withTaskGroup(of: [String].self) { group in
+            for _ in 0..<8 { group.addTask { await lookup.addresses(of: "example.org") } }
+            return await group.reduce(into: []) { $0.append($1) }
+        }
+        XCTAssertEqual(answers, Array(repeating: ["192.0.2.1", "192.0.2.2"], count: 8))
+        _ = await lookup.addresses(of: "example.org")
+        XCTAssertEqual(resolvers.asked, ["1.1.1.1"])
+        await lookup.forget("example.org")
+        _ = await lookup.addresses(of: "example.org")
+        XCTAssertEqual(resolvers.asked.count, 2)
     }
 
     // MARK: Through the proxy
@@ -221,6 +271,70 @@ final class SiteProxyTests: XCTestCase {
             let answer = try await exchange(port, [Data(request.utf8)])
             XCTAssertEqual(answer, Data(), request)
         }
+    }
+
+    /// The first address of a site can be down while the others work.
+    func testTriesASitesOtherAddresses() async throws {
+        let server = try await Server { _ in Data("hello".utf8) }
+        // Nothing listens on the first; the server is on the second.
+        let resolvers = Resolvers(["::1", "127.0.0.1"])
+        let proxy = SiteProxy(lookup: resolvers.lookup)
+        proxy.setRoutes(SiteRoutes(domains: ["example.org"], method: .firstBytes))
+        try await proxy.start()
+        defer { proxy.stop() }
+        let answer = try await exchange(try XCTUnwrap(proxy.port), [Data("CONNECT example.org:\(server.port) HTTP/1.1\r\n\r\n".utf8), Data("anything".utf8)])
+        XCTAssertTrue(String(decoding: answer, as: UTF8.self).hasSuffix("hello"), String(decoding: answer, as: UTF8.self))
+    }
+
+    func testAsksAgainAfterNoAddressWorked() async throws {
+        let resolvers = Resolvers(["::1"])
+        let proxy = SiteProxy(lookup: resolvers.lookup)
+        proxy.setRoutes(SiteRoutes(domains: ["example.org"], method: .records))
+        try await proxy.start()
+        defer { proxy.stop() }
+        for count in 1...2 {
+            let answer = try await exchange(try XCTUnwrap(proxy.port), [Data("CONNECT example.org:1 HTTP/1.1\r\n\r\n".utf8)])
+            XCTAssertTrue(answer.isEmpty)
+            try await Task.sleep(for: .milliseconds(50))
+            XCTAssertEqual(resolvers.asked.count, count)
+        }
+    }
+
+    /// Relaunching an app starts the proxy while DPI may be starting it too.
+    func testStartingSeveralTimesAtOnceStartsOnce() async throws {
+        /// Ports this process listens on.
+        func listening() -> Int {
+            let lsof = Process(), output = Pipe()
+            lsof.executableURL = URL(fileURLWithPath: "/usr/sbin/lsof")
+            lsof.arguments = ["-nP", "-a", "-p", "\(getpid())", "-iTCP", "-sTCP:LISTEN", "-Fn"]
+            lsof.standardOutput = output
+            guard (try? lsof.run()) != nil else { return -1 }
+            let text = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+            return text.split(separator: "\n").filter { $0.hasPrefix("n") }.count
+        }
+        let before = listening()
+        let proxy = SiteProxy()
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for _ in 0..<4 { group.addTask { try await proxy.start() } }
+            try await group.waitForAll()
+        }
+        XCTAssertEqual(listening(), before + 1)
+        proxy.stop()
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(listening(), before)
+
+        // Stopped while it was on its way.
+        let start = Task { try await proxy.start() }
+        while !proxy.isStarting, proxy.port == nil { await Task.yield() }
+        proxy.stop()
+        _ = await start.result
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertNil(proxy.port)
+        XCTAssertEqual(listening(), before)
+        // And it still starts afterwards.
+        try await proxy.start()
+        XCTAssertNotNil(proxy.port)
+        proxy.stop()
     }
 
     func testStoppingFreesThePort() async throws {

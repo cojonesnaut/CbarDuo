@@ -2,88 +2,112 @@ import AppKit
 import SwiftUI
 
 // Popover look (inside a system NSPopover, which supplies the Liquid Glass,
-// arrow and shadow): small uppercase section titles, rounded cards of rows, and a footer of
-// two equal buttons. Colors derive from .primary so light and dark both work.
+// arrow and shadow): the same glass cards, tint and sliding lens as the
+// Settings window, a size smaller.
 
 enum PopoverStyle {
     static let width: CGFloat = 330
-    static let padding: CGFloat = 16
-    static let spacing: CGFloat = 14
-    static let cardCornerRadius: CGFloat = 14
-    static let cardFill = Color.primary.opacity(0.05)
-    static let cardBorder = Color.primary.opacity(0.09)
-    static let divider = Color.primary.opacity(0.08)
+    static let padding: CGFloat = 14
+    static let spacing: CGFloat = 12
 }
 
-/// Type scale for the popover, matching the Network and Battery rows.
+/// Type scale for the popover. Headings are as large as in Settings; the rows
+/// under them are the same size on every tab, like System's and Battery's.
 enum PopoverFont {
-    /// Row and card titles ("Network", "Output", the current device).
-    static let title = Font.system(size: 12.5, weight: .semibold)
-    /// List rows (devices, Nearby Networks).
-    static let body = Font.system(size: 12)
-    /// Details, values and notes under or beside a title.
-    static let detail = Font.system(size: 10.5)
-    /// Icons in list rows.
-    static let listIcon = Font.system(size: 12, weight: .regular)
+    /// Card headings ("Network", "Output") and the Battery and Bluetooth rows.
+    static let title = Font.system(size: 13, weight: .semibold)
+    /// Bluetooth devices.
+    static let body = Font.system(size: 13)
+    /// Details beside or under a `title`.
+    static let detail = Font.system(size: 11)
+    /// Rows in a card: a device, "Download", "Enable DPI".
+    static let row = Font.system(size: 11)
+    /// Values at the end of a row.
+    static let value = Font.system(size: 11, weight: .medium)
+    /// Explanations under a row.
+    static let note = Font.system(size: 10.5)
+    /// The name of a switch, and what it does.
+    static let toggle = Font.system(size: 12, weight: .semibold)
+    static let toggleNote = Font.system(size: 10)
+    /// Headings inside a card: "Memory", "Apps using network".
+    static let subheading = Font.system(size: 10.5, weight: .semibold)
+    /// The buttons under the cards.
+    static let footer = Font.system(size: 10.5, weight: .semibold)
+    static let footerIcon = Font.system(size: 11, weight: .medium)
+    /// Icons in rows.
+    static let listIcon = Font.system(size: 11, weight: .regular)
     /// Disclosure chevrons and checkmarks.
     static let accessory = Font.system(size: 9, weight: .semibold)
 }
 
-/// Rounded card fill and border shared by cards, the tab strip and footer buttons.
-struct PopoverCardBackground: View {
-    var radius: CGFloat = PopoverStyle.cardCornerRadius
-    var fill: Color = PopoverStyle.cardFill
+/// Text colors, the same on every tab. Not SwiftUI's own `.secondary`, which
+/// glass makes much fainter.
+enum PopoverColor {
+    /// The figures a tab is about, and names of apps, devices and switches.
+    /// Not quite solid: glass turns solid text pure white, which glares.
+    static let text = Color.primary.opacity(0.99)
+    /// Labels beside figures, details, notes, icons and buttons.
+    static let secondary = Color.primary.opacity(0.79)
+    /// What is only there for reference on the Network tab, and empty lists.
+    static let tertiary = Color.primary.opacity(0.395)
+    static let divider = Color.primary.opacity(0.12)
+}
 
+/// Hairline between the parts of a card.
+struct PopoverDivider: View {
     var body: some View {
-        RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(fill)
-            .overlay(
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(PopoverStyle.cardBorder)
-            )
+        PopoverColor.divider.frame(height: 1)
     }
 }
 
-/// Small uppercase title above a card, e.g. "NETWORK".
-struct PopoverSectionLabel: View {
-    let title: String
+/// The soft tint Settings has on its glass, over the popover's own.
+struct PopoverBackdrop: View {
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        Text(title.uppercased(with: AppLanguage.current.formatLocale))
-            .font(.caption.weight(.semibold))
-            .tracking(0.8)
-            .foregroundStyle(.secondary)
-            .padding(.leading, 2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
+        Color(nsColor: SettingsGlass.tint(isDark: colorScheme == .dark))
+            .ignoresSafeArea()
     }
 }
 
-/// Section title followed by a rounded card holding the rows.
-struct PopoverSection<Content: View>: View {
-    let title: String
+/// A glass card like the ones in Settings: an optional heading with the card's
+/// symbol and a value, then its content.
+struct PopoverCard<Content: View>: View {
+    var title: String?
+    var symbol: String?
+    var value: String?
+    var spacing: CGFloat = 10
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(spacing: 8) {
-            PopoverSectionLabel(title: title)
-            VStack(spacing: 0) {
-                content
+        VStack(alignment: .leading, spacing: spacing) {
+            if let title {
+                HStack(spacing: 8) {
+                    if let symbol {
+                        Image(systemName: symbol)
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(Color.accentColor)
+                            .frame(width: 20)
+                    }
+                    Text(title)
+                        .font(PopoverFont.title)
+                        .lineLimit(1)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 8)
+                    if let value {
+                        Text(value)
+                            .font(PopoverFont.value)
+                            .foregroundStyle(PopoverColor.secondary)
+                            .monospacedDigit()
+                    }
+                }
             }
-            .padding(.horizontal, 4)
-            .padding(.vertical, 2)
-            .background(PopoverCardBackground())
+            content
         }
-    }
-}
-
-/// Hairline between rows inside a card.
-struct PopoverDivider: View {
-    var body: some View {
-        Rectangle()
-            .fill(PopoverStyle.divider)
-            .frame(height: 1)
-            .padding(.horizontal, 10)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .settingsGlass(RoundedRectangle(cornerRadius: SettingsGlass.cardRadius, style: .continuous))
     }
 }
 
@@ -100,15 +124,15 @@ struct PopoverStatusPill: View {
             Text(text)
         }
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(PopoverColor.secondary)
         .padding(.horizontal, 9)
         .padding(.vertical, 3)
-        .background(Capsule().fill(Color.primary.opacity(0.06)))
+        .background(SettingsGlass.wash, in: Capsule())
         .accessibilityElement(children: .combine)
     }
 }
 
-/// One of the two equal-width footer buttons (Settings, Quit).
+/// The buttons under the cards: Settings and Quit, or the one that ends a page.
 struct PopoverFooterButton: View {
     let title: String
     let symbol: String
@@ -116,18 +140,19 @@ struct PopoverFooterButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Image(systemName: symbol)
+                    .font(PopoverFont.footerIcon)
                 Text(title)
+                    .font(PopoverFont.footer)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .font(.callout.weight(.medium))
-            .frame(maxWidth: .infinity, minHeight: 32)
-            .background(PopoverCardBackground(radius: 10))
-            .contentShape(Rectangle())
+            .foregroundStyle(PopoverColor.secondary)
+            .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.plain)
+        .settingsButtonStyle()
+        .controlSize(.large)
     }
 }
 
@@ -209,25 +234,58 @@ struct PopoverTabIcon: View {
     }
 }
 
-/// Row of category icons in a rounded strip; the selected one sits in an
-/// accent-tinted rounded square with an accent border.
+/// The categories in a glass capsule, with a lens that slides to the one
+/// picked, as in Settings. The lens can be dragged there too.
 struct PopoverTabBar: View {
     @Binding var selection: PopoverTab
     var tabs: [PopoverTab] = PopoverTab.allCases
 
+    /// Where the pointer holds the lens, from the left of the first tab.
+    @State private var held: CGFloat?
+    @State private var width: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let inset: CGFloat = 4
+
     var body: some View {
-        HStack(spacing: 4) {
+        let shown = held.map { Self.tab(at: $0, width: width, tabs: tabs) } ?? selection
+        HStack(spacing: 0) {
             ForEach(tabs) { tab in
-                PopoverTabButton(tab: tab, isSelected: tab == selection) {
-                    selection = tab
-                }
+                PopoverTabButton(tab: tab, isSelected: tab == shown) { selection = tab }
             }
         }
-        .padding(4)
-        .background(PopoverCardBackground())
-        // No animation here: switching tabs also resizes the popover, and an
-        // animation scoped to the selection would animate the icons' re-layout
-        // during that resize, making them bounce.
+        .background(alignment: .leading) { lens }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .padding(Self.inset)
+        .settingsGlass(Capsule())
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 5)
+                .onChanged { held = $0.location.x - Self.inset }
+                .onEnded {
+                    selection = Self.tab(at: $0.location.x - Self.inset, width: width, tabs: tabs)
+                    held = nil
+                }
+        )
+    }
+
+    private var lens: some View {
+        let slot = width / CGFloat(max(tabs.count, 1))
+        let resting = CGFloat(tabs.firstIndex(of: selection) ?? 0) * slot
+        let x = held.map { min(max($0 - slot / 2, 0), max(width - slot, 0)) } ?? resting
+        return Color.clear
+            .settingsGlass(Capsule(), role: .lens)
+            .frame(width: slot)
+            .offset(x: x)
+            // Only the lens: switching tabs also resizes the popover, and
+            // animating the icons along with it would make them bounce.
+            .animation(reduceMotion ? nil : held == nil ? .settingsLens : .interactiveSpring, value: x)
+    }
+
+    /// The tab under a point of the bar, or the nearest one beside it.
+    static func tab(at x: CGFloat, width: CGFloat, tabs: [PopoverTab]) -> PopoverTab {
+        guard width > 0, let last = tabs.last else { return tabs.first ?? .network }
+        let index = Int(x / width * CGFloat(tabs.count))
+        return x < 0 ? tabs[0] : index < tabs.count ? tabs[index] : last
     }
 }
 
@@ -238,18 +296,10 @@ private struct PopoverTabButton: View {
 
     var body: some View {
         Button(action: action) {
-            PopoverTabIcon(tab: tab, size: 14)
-                .fontWeight(.medium)
-                .foregroundStyle(isSelected ? Color.primary : Color.secondary)
+            PopoverTabIcon(tab: tab, size: 15)
+                .symbolVariant(isSelected ? .fill : .none)
+                .foregroundStyle(isSelected ? Color.accentColor : PopoverColor.secondary)
                 .frame(maxWidth: .infinity, minHeight: 34)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(isSelected ? SettingsStyle.accent.opacity(0.35) : Color.clear)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(isSelected ? SettingsStyle.accent : Color.clear, lineWidth: 1.5)
-                )
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

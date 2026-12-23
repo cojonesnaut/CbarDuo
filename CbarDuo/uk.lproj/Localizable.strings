@@ -248,6 +248,20 @@
 "%@ KB/s" = "%@ КБ/с";
 "%@ MB/s" = "%@ МБ/с";
 "%@ GB/s" = "%@ ГБ/с";
+"Apps using network" = "Програми, що використовують мережу";
+"No apps using the network" = "Немає програм, що використовують мережу";
+"This session" = "Цей сеанс";
+"Since CbarDuo started" = "Від запуску CbarDuo";
+"Show speeds in bits" = "Показувати швидкість у бітах";
+"Show speeds in bytes" = "Показувати швидкість у байтах";
+"B/s" = "Б/с";
+"b/s" = "біт/с";
+"%@ B/s" = "%@ Б/с";
+"%@ b/s" = "%@ біт/с";
+"%@ Kb/s" = "%@ Кбіт/с";
+"%@ Mb/s" = "%@ Мбіт/с";
+"%@ Gb/s" = "%@ Гбіт/с";
+"%@ KB" = "%@ КБ";
 
 /* Battery tab power */
 "Battery temperature" = "Температура акумулятора";
@@ -329,3 +343,4 @@
 "macOS didn’t accept the proxy setting." = "macOS не прийняла налаштування проксі.";
 "Test" = "Перевірка";
 "Enable DPI" = "Увімкнути DPI";
+"Continues when there is a network connection." = "Продовжить, коли з’явиться підключення до мережі.";

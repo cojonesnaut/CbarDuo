@@ -4,7 +4,7 @@
 import AppKit
 import SwiftUI
 
-/// The glass the Settings window is made of: a slab for the window itself,
+/// The glass the Settings window and the popover are made of: a slab for the window itself,
 /// and the sidebar and cards floating in it. Liquid Glass on macOS 26 and
 /// later, materials of the same shape before that, and solid fills with
 /// Reduce Transparency on.
@@ -21,6 +21,12 @@ enum SettingsGlass {
 
     /// The quiet fill behind a segment's channel.
     static let wash = Color.adaptive(light: NSColor(white: 0, alpha: 0.07), dark: NSColor(white: 1, alpha: 0.07))
+
+    /// Keeps the desktop behind the glass soft, and text on it readable.
+    static func tint(isDark: Bool) -> NSColor {
+        if reducesTransparency { return .windowBackgroundColor }
+        return isDark ? .black.withAlphaComponent(0.4) : .white.withAlphaComponent(0.45)
+    }
 
     static var reducesTransparency: Bool {
         NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
@@ -89,11 +95,7 @@ private final class SettingsSlabView: NSGlassEffectView {
         // the glass. A light one only gets the soft shadow, so the frame stays light
         // and just the glass and what is on it turn dark.
         window?.appearance = NSAppearance(named: .aqua)
-        if SettingsGlass.reducesTransparency {
-            tintColor = .windowBackgroundColor
-        } else {
-            tintColor = isDark ? NSColor.black.withAlphaComponent(0.4) : NSColor.white.withAlphaComponent(0.45)
-        }
+        tintColor = SettingsGlass.tint(isDark: isDark)
     }
 }
 

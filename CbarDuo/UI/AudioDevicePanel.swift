@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Output or input devices, laid out like Fader: a card with the current
-/// device (accent icon, bold name, checkmark) and its level slider, then the
-/// other devices as a plain list where one click switches to that device.
+/// Output or input devices in a card: the current device (accent icon, bold
+/// name, checkmark) and its level slider, then the other devices as a plain
+/// list where one click switches to that device.
 struct AudioDevicePanel<Slider: View>: View {
     let title: String
     let current: AudioDeviceStatus?
@@ -17,39 +17,35 @@ struct AudioDevicePanel<Slider: View>: View {
     @State private var switchFailed = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        PopoverCard(title: title, symbol: isInput ? "mic" : "speaker.wave.2") {
             VStack(alignment: .leading, spacing: 10) {
-                Text(title)
-                    .font(PopoverFont.title)
-                    .accessibilityAddTraits(.isHeader)
-
                 if let current {
                     HStack(spacing: 10) {
                         AudioDeviceIcon(device: current, isInput: isInput)
-                            .foregroundStyle(SettingsStyle.accent)
+                            .foregroundStyle(Color.accentColor)
                             .frame(width: 20)
                         Text(current.name)
-                            .font(PopoverFont.body.weight(.semibold))
+                            .font(PopoverFont.row.weight(.semibold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .truncationMode(.tail)
                         Spacer(minLength: 8)
                         Image(systemName: "checkmark")
                             .font(.system(size: 10.5, weight: .semibold))
-                            .foregroundStyle(SettingsStyle.accent)
+                            .foregroundStyle(Color.accentColor)
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isSelected)
                 } else {
                     Text(emptyText)
-                        .font(PopoverFont.detail)
-                        .foregroundStyle(.secondary)
+                        .font(PopoverFont.note)
+                        .foregroundStyle(PopoverColor.secondary)
                 }
 
                 slider
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(PopoverCardBackground())
+
+            PopoverDivider()
 
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(otherDevices) { device in
@@ -58,15 +54,15 @@ struct AudioDevicePanel<Slider: View>: View {
                     } label: {
                         HStack(spacing: 10) {
                             AudioDeviceIcon(device: device, isInput: isInput)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(PopoverColor.secondary)
                                 .frame(width: 20)
                             Text(device.name)
-                                .font(PopoverFont.body)
+                                .font(PopoverFont.row)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .truncationMode(.tail)
                             Spacer(minLength: 0)
                         }
-                        .padding(.horizontal, 12)
                         .frame(height: 28)
                         .contentShape(Rectangle())
                     }
@@ -75,9 +71,8 @@ struct AudioDevicePanel<Slider: View>: View {
 
                 if switchFailed {
                     Text(failureText)
-                        .font(PopoverFont.detail)
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 12)
+                        .font(PopoverFont.note)
+                        .foregroundStyle(PopoverColor.secondary)
                         .padding(.vertical, 4)
                 }
 
@@ -87,11 +82,10 @@ struct AudioDevicePanel<Slider: View>: View {
                             .font(PopoverFont.listIcon)
                             .frame(width: 20)
                         Text(localized("Sound Settings…"))
-                            .font(PopoverFont.body)
+                            .font(PopoverFont.row)
                         Spacer(minLength: 0)
                     }
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 12)
+                    .foregroundStyle(PopoverColor.secondary)
                     .frame(height: 28)
                     .contentShape(Rectangle())
                 }

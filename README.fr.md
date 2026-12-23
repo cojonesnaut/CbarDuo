@@ -10,7 +10,7 @@
 
 [**Télécharger CbarDuo 1.4.10**](https://github.com/cojonesnaut/CbarDuo/releases/download/v1.4.10/CbarDuo-1.4.10.dmg) · [**Toutes les versions**](https://github.com/cojonesnaut/CbarDuo/releases) · [**Signaler un bug**](https://github.com/cojonesnaut/CbarDuo/issues)
 
-CbarDuo 1.4.10 (Build 19) · macOS 15+ · Apple Silicon uniquement · Gratuit et open source
+CbarDuo 1.5.0 (Build 20) · macOS 15+ · Apple Silicon uniquement · Gratuit et open source
 
 > **Remarque :** CbarDuo est un fork de [DuoBar](https://github.com/Mikeli7666/DuoBar) par Mikeli7666.
 
@@ -53,7 +53,11 @@ La version 1.4.10 actuelle ajoute l'icône VPN de macOS, le défilement sur les 
 - Langage visuel Duo natif raffiné, indicateur Wi-Fi arrondi, anneau de batterie, indicateurs de volume et présentation de la charge
 - États automatiques Wi-Fi, Ethernet et hors ligne
 - Affichage du nom du réseau Wi-Fi et contrôle public de l'alimentation Wi-Fi
-- Vitesse de téléchargement et d'envoi en direct dans la ligne Réseau de la fenêtre
+- Vitesse de téléchargement et d'envoi en direct dans l'onglet Réseau de la fenêtre, apps utilisant le réseau et volume transféré depuis le lancement de CbarDuo
+- **Activer DPI :** ouvre les sites bloqués par votre réseau sans VPN, en permanence ou automatiquement selon l'app, le réseau Wi-Fi ou l'heure (à configurer dans Réglages → Réseau)
+- Choix du serveur DNS : Automatique, Cloudflare, Google ou Quad9
+- Coupure du micro depuis la fenêtre ou avec un raccourci clavier de votre choix ; les points deviennent rouges tant que le micro est coupé
+- **Garder ce micro :** garde le micro actuel quand un casque Bluetooth se connecte, pour une lecture en pleine qualité
 - Comportement optionnel d'ouverture au survol
 - Indicateur de volume en direct à quatre points
 - Widget de bureau : le même glyphe 3-en-1 sur votre bureau, déplaçable partout, en 3 tailles (à activer dans Réglages)
@@ -62,7 +66,7 @@ La version 1.4.10 actuelle ajoute l'icône VPN de macOS, le défilement sur les 
 - Taille d'icône de la barre de menus réglable
 - Anglais, français, russe, ukrainien, chinois simplifié, chinois traditionnel, thaï et turc
 - Fenêtre personnalisée compacte : Réseau et Batterie ouvrent les Réglages Système, alimentation Wi-Fi, volume, sélection de sortie audio, Réglages et Quitter
-- Fenêtre Liquid Glass sur macOS 26 et versions ultérieures, avec un interrupteur dans Réglages pour revenir à l'aspect classique d'avant la 1.4.0
+- Fenêtre Liquid Glass sur macOS 26 et versions ultérieures
 - Modes clair et sombre
 - Lancement à l'ouverture de session
 - Build natif Apple Silicon (arm64) pour macOS 15+
@@ -81,7 +85,7 @@ La version 1.4.10 actuelle ajoute l'icône VPN de macOS, le défilement sur les 
 3. Double-cliquez sur le DMG et glissez **CbarDuo.app** vers **Applications**.
 4. Ouvrez Applications et lancez CbarDuo. macOS indiquera qu'il ne peut pas vérifier l'app : ouvrez **Réglages Système → Confidentialité et sécurité**, cliquez sur **Ouvrir quand même** à côté de CbarDuo, puis confirmez. C'est un utilitaire de barre de menus et il n'apparaît normalement pas dans le Dock.
 
-CbarDuo 1.4.10 est signé ad hoc et n'est pas notarisé par Apple : le premier lancement demande donc une fois **Ouvrir quand même**. Vous pouvez aussi éviter cette étape : après avoir copié CbarDuo dans Applications, exécutez cette commande dans Terminal, puis ouvrez CbarDuo normalement :
+CbarDuo 1.5.0 est signé ad hoc et n'est pas notarisé par Apple : le premier lancement demande donc une fois **Ouvrir quand même**. Vous pouvez aussi éviter cette étape : après avoir copié CbarDuo dans Applications, exécutez cette commande dans Terminal, puis ouvrez CbarDuo normalement :
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/CbarDuo.app

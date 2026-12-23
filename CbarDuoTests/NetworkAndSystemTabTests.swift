@@ -17,27 +17,13 @@ final class NetworkAndSystemTabTests: XCTestCase {
         XCTAssertFalse(SystemFormat.bytes(499 * 1_048_576).contains(","))
     }
 
-    func testTrafficGraphPutsNewestSampleAtRightEdge() {
-        let points = NetworkTrafficGraph.points([0, 1000, 2000], peak: 2000, size: CGSize(width: 100, height: 50), slots: 5)
-        XCTAssertEqual(points.last?.x ?? 0, 100, accuracy: 0.001)
-        XCTAssertEqual(points.first?.x ?? 0, 50, accuracy: 0.001)
-        XCTAssertEqual(points.last?.y ?? 0, 1, accuracy: 0.001)
-    }
-
     func testIPv4LookupForLoopback() {
         XCTAssertEqual(NetworkTrafficMonitor.ipv4Address(for: "lo0"), "127.0.0.1")
     }
 
     @MainActor
     func testRenderNetworkAndSystemTabs() throws {
-        let traffic = NetworkTrafficMonitor.shared
-        let pattern: [Double] = [0, 0, 120_000, 18_000, 0, 0, 70_000, 4_000, 0, 0, 0, 22_000, 0, 0, 0, 30_000, 5_000, 0]
-        for index in 0..<NetworkTrafficMonitor.historyLength {
-            let value = pattern[index % pattern.count]
-            traffic.append(.init(download: value * 0.25, upload: value))
-        }
         // Live readings for the System tab (temperatures, usage, memory).
-        traffic.setInterface("en0")
         SystemTabMonitor.shared.viewAppeared()
         SystemTabMonitor.shared.wantsProcesses = true
         RunLoop.main.run(until: Date().addingTimeInterval(3.5))

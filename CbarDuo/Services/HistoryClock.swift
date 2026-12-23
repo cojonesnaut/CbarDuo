@@ -1,10 +1,10 @@
 import Combine
 import Foundation
 
-/// One clock for the popover's history graphs (network traffic, system
-/// power, memory). While the popover is open it ticks every second so the
-/// graphs move live; while it is closed it ticks every 6 s, so the graphs
-/// keep their history at a fraction of the wake-ups. Each tick reports the
+/// One clock for the popover's history graphs (system power, memory) and its
+/// network traffic. While the popover is open it ticks every second so they
+/// move live; while it is closed it ticks every 6 s, so the graphs keep their
+/// history at a fraction of the wake-ups. Each tick reports the
 /// seconds since the previous one, and every graph fills its fixed-width
 /// time slots from that (see `HistorySlots`).
 @MainActor

@@ -88,6 +88,12 @@ final class MenuBarController: NSObject {
         popoverHoverTracker = hoverTracker
     }
 
+    /// Lets the content reach under the arrow, so that its tint covers all of
+    /// the glass.
+    static func style(_ popover: NSPopover) {
+        popover.hasFullSizeContent = true
+    }
+
     /// Builds the popover and its SwiftUI content if they are not loaded.
     /// Both are created on demand rather than at launch: a hidden popover
     /// would otherwise keep its whole view tree in memory and keep
@@ -99,6 +105,7 @@ final class MenuBarController: NSObject {
         // Closing stays with this controller (outside clicks, hover, other
         // windows), so AppKit's own transient behavior is off.
         let popover = NSPopover()
+        Self.style(popover)
         popover.behavior = .applicationDefined
         popover.animates = true
         popover.delegate = self

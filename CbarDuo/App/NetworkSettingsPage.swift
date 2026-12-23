@@ -235,7 +235,7 @@ extension BlockedSites {
     var statusTitle: String {
         switch status {
         case .off: localized("Off")
-        case .waiting: localized("Waiting")
+        case .waiting, .offline: localized("Waiting")
         case .starting: localized("Starting…")
         case .on: localized("On")
         case .paused: localized("Paused")
@@ -248,6 +248,7 @@ extension BlockedSites {
         switch status {
         case .off: return localized("Opens sites your network blocks, without a VPN.")
         case .waiting: return localized("Turns on when it is needed.")
+        case .offline: return localized("Continues when there is a network connection.")
         case .starting, .on:
             guard let reason else { return localized("The listed sites are being opened.") }
             return localized("On because of %@.", reason)
@@ -265,10 +266,10 @@ struct BlockedSitesRow: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(localized("Enable DPI"))
-                    .font(PopoverFont.body)
+                    .font(PopoverFont.toggle)
                 Text(blockedSites.status == .on ? blockedSites.statusDetail : blockedSites.statusTitle)
-                    .font(PopoverFont.detail)
-                    .foregroundStyle(.secondary)
+                    .font(PopoverFont.toggleNote)
+                    .foregroundStyle(PopoverColor.secondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 8)
@@ -280,7 +281,6 @@ struct BlockedSitesRow: View {
             .toggleStyle(.switch)
             .controlSize(.small)
         }
-        .padding(.horizontal, 4)
         .frame(minHeight: 32)
     }
 }

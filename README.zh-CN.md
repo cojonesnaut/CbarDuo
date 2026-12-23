@@ -12,7 +12,7 @@
 
 [**下载 CbarDuo 1.4.10**](https://github.com/cojonesnaut/CbarDuo/releases/download/v1.4.10/CbarDuo-1.4.10.dmg) · [查看所有版本](https://github.com/cojonesnaut/CbarDuo/releases) · [English](README.md)
 
-CbarDuo 1.4.10（Build 19）· macOS 15 Sequoia 或更高版本 · 仅支持 Apple Silicon
+CbarDuo 1.5.0（Build 20）· macOS 15 Sequoia 或更高版本 · 仅支持 Apple Silicon
 
 > **注意：** CbarDuo 是 Mikeli7666 开发的 [DuoBar](https://github.com/Mikeli7666/DuoBar) 的分支。
 
@@ -57,7 +57,7 @@ CbarDuo 1.4.10（Build 19）· macOS 15 Sequoia 或更高版本 · 仅支持 App
 
 ### 第三步：第一次打开
 
-CbarDuo 1.4.10 使用临时（ad-hoc）签名，未经 Apple 公证。第一次打开时 macOS 会提示无法验证该 App：请打开 **系统设置 → 隐私与安全性**，点击 CbarDuo 旁边的 **仍要打开**，然后确认。只需操作一次。
+CbarDuo 1.5.0 使用临时（ad-hoc）签名，未经 Apple 公证。第一次打开时 macOS 会提示无法验证该 App：请打开 **系统设置 → 隐私与安全性**，点击 CbarDuo 旁边的 **仍要打开**，然后确认。只需操作一次。
 
 也可以跳过这一步：将 CbarDuo 拷贝到“应用程序”后，在终端中运行以下命令，然后正常打开 CbarDuo：
 
@@ -114,7 +114,11 @@ CbarDuo 常驻在菜单栏。图标中的三个部分分别表示：
 - Adaptive Ring：在没有明显性能活动时保持 Neutral，并在需要时自动显示 CPU、内存或温度压力
 - 圆润的 Wi-Fi 指示器和精致的 Duo 视觉风格
 - 显示当前 Wi-Fi 网络名称（SSID）
-- 网络行实时显示下载和上传速度
+- 网络标签页实时显示下载和上传速度、正在使用网络的 App，以及 CbarDuo 启动以来的流量
+- **启用 DPI**：无需 VPN 即可打开被你的网络屏蔽的网站，可始终开启，或按 App、Wi-Fi 网络、时间段自动开启（在“设置 → 网络”中配置）
+- 选择 DNS 服务器：自动、Cloudflare、Google 或 Quad9
+- 在弹出面板中或用自定义快捷键将麦克风静音；静音时圆点变为红色
+- **继续使用此麦克风**：连接蓝牙耳机时继续使用当前麦克风，让耳机以完整音质播放
 - 直接在 CbarDuo 中打开或关闭 Wi-Fi
 - Wi-Fi、Ethernet 和离线网络状态
 - 音量状态、音量滑块、静音控制和切换输出设备（取决于音频设备是否支持）
@@ -124,7 +128,7 @@ CbarDuo 常驻在菜单栏。图标中的三个部分分别表示：
 - 桌面小组件：与菜单栏相同的三合一图标，可自由拖动，三种尺寸（在设置中开启）
 - 可调节菜单栏图标大小
 - 改进的 Battery Ring、音量指示点和充电展示
-- Liquid Glass 弹出面板（macOS 26 及以后；可在设置中关闭，恢复经典样式）
+- Liquid Glass 弹出面板（macOS 26 及以后）
 - 可选的 Dock 图标（默认关闭；在设置中开启，点击打开设置）
 - English、法语、俄语、乌克兰语、简体中文、繁體中文、泰语、土耳其语
 
@@ -137,7 +141,7 @@ CbarDuo 常驻在菜单栏。图标中的三个部分分别表示：
 
 ## 安全与隐私
 
-CbarDuo 1.4.10 使用临时（ad-hoc）签名，未经 Apple 公证。CbarDuo 不通过 Mac App Store 分发。
+CbarDuo 1.5.0 使用临时（ad-hoc）签名，未经 Apple 公证。CbarDuo 不通过 Mac App Store 分发。
 
 系统状态在本机处理：
 

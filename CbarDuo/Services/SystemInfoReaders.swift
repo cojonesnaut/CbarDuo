@@ -335,6 +335,26 @@ enum ResponsibleProcess {
         return owner > 0 ? owner : pid
     }
 
+    /// The app behind a process. A command line tool can run on its own
+    /// account; then it is the app that started it, if one did.
+    static func app(behind pid: pid_t) -> pid_t {
+        let owner = owner(of: pid)
+        var candidate = owner
+        var steps = 0
+        while candidate > 1, steps < 8 {
+            if NSRunningApplication(processIdentifier: candidate) != nil { return candidate }
+            candidate = parent(of: candidate)
+            steps += 1
+        }
+        return owner
+    }
+
+    private static func parent(of pid: pid_t) -> pid_t {
+        var info = proc_bsdshortinfo()
+        let size = Int32(MemoryLayout<proc_bsdshortinfo>.size)
+        return proc_pidinfo(pid, PROC_PIDT_SHORTBSDINFO, 0, &info, size) == size ? pid_t(info.pbsi_ppid) : 0
+    }
+
     static func name(of pid: pid_t, fallback: String? = nil) -> String {
         if let name = NSRunningApplication(processIdentifier: pid)?.localizedName { return name }
         var buffer = [CChar](repeating: 0, count: 256)

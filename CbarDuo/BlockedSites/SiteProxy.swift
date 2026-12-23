@@ -31,10 +31,21 @@ final class SiteProxy: @unchecked Sendable {
     private var routes = SiteRoutes()
     private var sessions: [ObjectIdentifier: SiteProxySession] = [:]
     private var listener: NWListener?
+    private var starting: Task<Void, Error>?
+    /// Goes up with every stop, so that a start it overtook doesn't go through.
+    private var stops = 0
+    private let lookup: SecureLookup
     /// In the script's address, so that no web page can guess it and read the list.
     private let secret = UUID().uuidString
 
+    init(lookup: SecureLookup = .shared) {
+        self.lookup = lookup
+    }
+
     var port: UInt16? { lock.withLock { listener?.port?.rawValue } }
+
+    /// Between asking for a port and having one.
+    var isStarting: Bool { lock.withLock { starting != nil } }
 
     var scriptURL: URL? { port.flatMap { URL(string: "http://127.0.0.1:\($0)/\(secret).pac") } }
 
@@ -43,9 +54,21 @@ final class SiteProxy: @unchecked Sendable {
     }
 
     /// Returns once connections are really accepted. Only this Mac can connect,
-    /// on whichever port is free.
+    /// on whichever port is free. Asked twice at once, it still starts once.
     func start() async throws {
-        guard port == nil else { return }
+        let task = lock.withLock { () -> Task<Void, Error>? in
+            guard listener == nil else { return nil }
+            if let starting { return starting }
+            let stops = stops
+            let task = Task { try await self.listen(unlessStoppedSince: stops) }
+            starting = task
+            return task
+        }
+        try await task?.value
+    }
+
+    private func listen(unlessStoppedSince stopsBefore: Int) async throws {
+        defer { lock.withLock { if stops == stopsBefore { starting = nil } } }
         let tcp = NWProtocolTCP.Options()
         tcp.noDelay = true
         let parameters = NWParameters(tls: nil, tcp: tcp)
@@ -75,12 +98,20 @@ final class SiteProxy: @unchecked Sendable {
             }
             listener.start(queue: queue)
         }
-        lock.withLock { self.listener = listener }
+        let isWanted = lock.withLock { () -> Bool in
+            guard stops == stopsBefore else { return false }
+            self.listener = listener
+            return true
+        }
+        guard !isWanted else { return }
+        listener.stateUpdateHandler = nil
+        listener.cancel()
+        throw CancellationError()
     }
 
     func stop() {
         let (listener, open) = lock.withLock {
-            defer { self.listener = nil; sessions = [:] }
+            defer { self.listener = nil; sessions = [:]; starting = nil; stops += 1 }
             return (self.listener, Array(sessions.values))
         }
         listener?.stateUpdateHandler = nil
@@ -112,7 +143,8 @@ final class SiteProxy: @unchecked Sendable {
             script: { [weak self] path in
                 guard let self, path == "/\(secret).pac", let port else { return nil }
                 return Self.script(domains: lock.withLock { self.routes.domains }, port: port)
-            }
+            },
+            lookup: lookup
         )
         let id = ObjectIdentifier(session)
         lock.withLock { sessions[id] = session }
@@ -128,16 +160,23 @@ final class SiteProxySession: @unchecked Sendable {
     private let client: NWConnection
     private let method: (String) -> BypassMethod?
     private let script: (String) -> String?
+    private let lookup: SecureLookup
     /// Everything about this connection happens here, one step at a time.
     private let queue = DispatchQueue(label: "com.cojonesnaut.cbarduo.site-proxy.connection")
     private var server: NWConnection?
     private var finishedDirections = 0
     private var isClosed = false
 
-    init(client: NWConnection, method: @escaping (String) -> BypassMethod?, script: @escaping (String) -> String?) {
+    init(
+        client: NWConnection,
+        method: @escaping (String) -> BypassMethod?,
+        script: @escaping (String) -> String?,
+        lookup: SecureLookup
+    ) {
         self.client = client
         self.method = method
         self.script = script
+        self.lookup = lookup
     }
 
     func start() {
@@ -237,20 +276,26 @@ final class SiteProxySession: @unchecked Sendable {
     private func connect(to host: String, port: UInt16, then ready: @escaping () -> Void) {
         let isListed = method(host) != nil
         Task {
-            var address = host
-            if isListed {
-                // Never by name: macOS could send that straight back here.
-                var found = await SecureLookup.shared.address(of: host)
-                if found == nil { found = await SecureLookup.systemAddress(of: host) }
-                guard let found else { return close() }
-                address = found
+            // Never by name: macOS could send that straight back here.
+            let addresses = isListed ? Array(await lookup.addresses(of: host).prefix(3)) : [host]
+            queue.async {
+                self.open(addresses, port: port, then: ready) { [lookup = self.lookup] in
+                    // They may be out of date; the next try asks again.
+                    if isListed { Task { await lookup.forget(host) } }
+                }
             }
-            queue.async { [address] in self.open(address, port: port, then: ready) }
         }
     }
 
-    private func open(_ host: String, port: UInt16, then ready: @escaping () -> Void) {
-        guard !isClosed, let port = NWEndpoint.Port(rawValue: port) else { return finish() }
+    /// Tries one address after the other.
+    private func open(
+        _ addresses: [String],
+        port: UInt16,
+        then ready: @escaping () -> Void,
+        orElse none: @escaping () -> Void
+    ) {
+        guard !isClosed, let address = addresses.first, let nwPort = NWEndpoint.Port(rawValue: port) else { return finish() }
+        let others = Array(addresses.dropFirst())
         let tcp = NWProtocolTCP.Options()
         // Pieces must leave as packets of their own.
         tcp.noDelay = true
@@ -258,23 +303,34 @@ final class SiteProxySession: @unchecked Sendable {
         let parameters = NWParameters(tls: nil, tcp: tcp)
         // The system's proxy for this site is this one.
         parameters.preferNoProxies = true
-        let server = NWConnection(host: NWEndpoint.Host(host), port: port, using: parameters)
+        let server = NWConnection(host: NWEndpoint.Host(address), port: nwPort, using: parameters)
         self.server = server
         var isReady = false
-        server.stateUpdateHandler = { [weak self] state in
+        let giveUp = { [weak self, weak server] in
+            guard let self, let server, self.server === server else { return }
+            if isReady { return finish() }
+            if others.isEmpty {
+                none()
+                return finish()
+            }
+            server.stateUpdateHandler = nil
+            server.cancel()
+            open(others, port: port, then: ready, orElse: none)
+        }
+        server.stateUpdateHandler = { state in
             switch state {
             case .ready:
                 isReady = true
                 ready()
             case .failed, .waiting:
-                self?.finish()
+                giveUp()
             default:
                 break
             }
         }
         server.start(queue: queue)
-        queue.asyncAfter(deadline: .now() + 12) { [weak self] in
-            if !isReady { self?.finish() }
+        queue.asyncAfter(deadline: .now() + (others.isEmpty ? 12 : 4)) {
+            if !isReady { giveUp() }
         }
     }
 

@@ -128,4 +128,17 @@ final class PopoverControlsTests: XCTestCase {
             rssi: nil
         )
     }
+
+    /// Where the glass lens lands when it is let go.
+    func testDraggedLensLandsOnTheTabUnderIt() {
+        let tabs = PopoverTab.allCases
+        func tab(_ x: CGFloat, _ tabs: [PopoverTab] = tabs) -> PopoverTab { PopoverTabBar.tab(at: x, width: 300, tabs: tabs) }
+        XCTAssertEqual(tabs.indices.map { tab(CGFloat($0) * 50 + 25) }, tabs)
+        XCTAssertEqual([tab(0), tab(49), tab(50)], [.network, .network, .volume])
+        // Past either end it stays on the last one.
+        XCTAssertEqual([tab(-80), tab(300), tab(900)], [.network, .system, .system])
+        // With tabs hidden in Settings, and before the bar has a size.
+        XCTAssertEqual([tab(10, [.mic, .system]), tab(160, [.mic, .system]), tab(200, [.battery])], [.mic, .system, .battery])
+        XCTAssertEqual(PopoverTabBar.tab(at: 40, width: 0, tabs: [.volume, .mic]), .volume)
+    }
 }

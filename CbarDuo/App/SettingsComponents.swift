@@ -6,11 +6,6 @@ import SwiftUI
 // everything else is monochrome. The layout follows Lithe's window — see
 // THIRD_PARTY_NOTICES.md.
 
-/// The accent and switch used in the popover.
-enum SettingsStyle {
-    static let accent = Color(red: 0.64, green: 0.29, blue: 0.75)
-}
-
 extension Color {
     static func adaptive(light: NSColor, dark: NSColor) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
@@ -114,18 +109,27 @@ struct SettingsSegmentedControl<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [(value: Value, title: String)]
 
+    /// Set once the names didn't fit. A menu that is only there in case would
+    /// take its memory in every language.
+    @State private var needsMenu = false
     @Namespace private var lens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
             capsule
-            Picker("", selection: $selection) {
-                ForEach(options.indices, id: \.self) { Text(options[$0].title).tag(options[$0].value) }
+            if needsMenu {
+                Picker("", selection: $selection) {
+                    ForEach(options.indices, id: \.self) { Text(options[$0].title).tag(options[$0].value) }
+                }
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .fixedSize()
+            } else {
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .onAppear { needsMenu = true }
             }
-            .labelsHidden()
-            .pickerStyle(.menu)
-            .fixedSize()
         }
     }
 

@@ -31,6 +31,8 @@ enum PreferenceKeys {
     static let iconThickness = "cbarDuo.iconThickness"
     static let barSlot = "cbarDuo.bar.slot"
     static let popoverHiddenTabs = "cbarDuo.popoverHiddenTabs"
+    /// Network speeds in bits instead of bytes.
+    static let networkSpeedInBits = "cbarDuo.networkSpeedInBits"
     /// `BlockedSitesConfig` as JSON. Off by default.
     static let blockedSites = "cbarDuo.blockedSites"
     static let barStyle = "cbarDuo.bar.style"

@@ -101,7 +101,7 @@ enum SettingsPresenter {
         window.isMovableByWindowBackground = true
         window.minSize = minimumSize
         window.isReleasedWhenClosed = false
-        let hosting = NSHostingView(rootView: SettingsView(statusStore: statusStore, initialPage: initialPage))
+        let hosting = SettingsHostingView(rootView: SettingsRoot(statusStore: statusStore, initialPage: initialPage))
         hosting.sizingOptions = []
         window.contentView = SettingsGlass.backdrop(holding: hosting)
         window.setContentSize(defaultSize)
@@ -125,6 +125,31 @@ enum SettingsPresenter {
             window.contentView = nil
             MemoryRelief.releaseFreedPages()
         }
+    }
+}
+
+/// Settings, and nothing at all once its window is gone.
+private struct SettingsRoot: View {
+    let statusStore: SystemStatusStore?
+    let initialPage: SettingsPage
+    var isClosed = false
+
+    var body: some View {
+        if !isClosed { SettingsView(statusStore: statusStore, initialPage: initialPage) }
+    }
+}
+
+/// Lets tests find the view below.
+protocol SettingsContents: NSView {}
+
+/// Empties itself when it leaves its window. macOS sometimes holds on to the
+/// view of a closed window, and with it would stay every control on the page.
+private final class SettingsHostingView: NSHostingView<SettingsRoot>, SettingsContents {
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        super.viewWillMove(toWindow: newWindow)
+        guard newWindow == nil, window != nil else { return }
+        rootView.isClosed = true
+        layoutSubtreeIfNeeded()
     }
 }
 
