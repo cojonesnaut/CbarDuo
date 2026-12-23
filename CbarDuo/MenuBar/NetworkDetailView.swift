@@ -1,48 +1,34 @@
 import SwiftUI
 
 /// The popover's Network tab, laid out like DuoBar's network page: the
-/// current rate, a traffic graph, download/upload rates, connection details
-/// and a link to Network settings.
+/// current rate, the speeds and the apps behind them, connection details and a
+/// link to Network settings.
 struct NetworkDetailView: View {
     @ObservedObject var statusStore: SystemStatusStore
     let onOpenNetworkSettings: () -> Void
 
     @ObservedObject private var traffic = NetworkTrafficMonitor.shared
     @ObservedObject private var blockedSites = BlockedSites.shared
-
-    static let downloadColor = Color(red: 0.71, green: 0.45, blue: 0.86)
-    static let uploadColor = Color(red: 1.00, green: 0.62, blue: 0.20)
+    @AppStorage(PreferenceKeys.networkSpeedInBits) private var inBits = false
 
     var body: some View {
         let network = statusStore.status.network
-        let current = network.isConnected ? traffic.current : nil
+        let speed = (network.isConnected ? traffic.rate : nil) ?? .zero
         PopoverCard(
             title: localized("Network"),
             symbol: "network",
-            value: NetworkRateFormatter.rate((current?.download ?? 0) + (current?.upload ?? 0))
+            value: NetworkRateFormatter.rate(speed.downloadBytesPerSecond + speed.uploadBytesPerSecond, inBits: inBits)
         ) {
             if blockedSites.config.lastMode != nil {
                 BlockedSitesRow()
                 PopoverDivider()
             }
 
-            NetworkTrafficGraph(
-                samples: traffic.history,
-                slots: NetworkTrafficMonitor.historyLength,
-                downloadColor: Self.downloadColor,
-                uploadColor: Self.uploadColor
-            )
-            .frame(height: 58)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 8)
-            .background(SettingsGlass.wash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .accessibilityHidden(true)
-
-            VStack(spacing: 0) {
-                rateRow(localized("Download"), color: Self.downloadColor, value: current?.download ?? 0)
-                rateRow(localized("Upload"), color: Self.uploadColor, value: current?.upload ?? 0)
-            }
-
+            speeds(speed)
+            PopoverDivider()
+            appsUsingNetwork
+            PopoverDivider()
+            session
             PopoverDivider()
 
             VStack(spacing: 0) {
@@ -63,6 +49,8 @@ struct NetworkDetailView: View {
             }
             .buttonStyle(.plain)
         }
+        .onAppear { traffic.viewAppeared() }
+        .onDisappear { traffic.viewDisappeared() }
     }
 
     /// Marketing captures show a placeholder instead of the Mac's real address.
@@ -73,22 +61,109 @@ struct NetworkDetailView: View {
         return traffic.ipAddress
     }
 
-    private func rateRow(_ title: String, color: Color, value: Double) -> some View {
-        HStack(spacing: 8) {
-            Circle()
-                .fill(color)
-                .frame(width: 8, height: 8)
-            Text(title)
-                .font(PopoverFont.row)
-            Spacer(minLength: 8)
-            Text(NetworkRateFormatter.rate(value))
-                .font(PopoverFont.value)
-                .foregroundStyle(PopoverColor.secondary)
-                .monospacedDigit()
+    // MARK: Speeds
+
+    private func speeds(_ speed: NetworkSpeed) -> some View {
+        HStack(spacing: 12) {
+            speedColumn(localized("Download"), symbol: "arrow.down", color: .accentColor, speed.downloadBytesPerSecond)
+            PopoverColor.divider.frame(width: 1, height: 28)
+            speedColumn(localized("Upload"), symbol: "arrow.up", color: .green, speed.uploadBytesPerSecond)
+            Button { inBits.toggle() } label: {
+                Text(localized(inBits ? "b/s" : "B/s"))
+                    .font(PopoverFont.value)
+                    .foregroundStyle(PopoverColor.secondary)
+                    .padding(.horizontal, 7)
+                    .frame(minHeight: 22)
+                    .background(SettingsGlass.wash, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .fixedSize()
+            .help(localized(inBits ? "Show speeds in bytes" : "Show speeds in bits"))
+            .accessibilityLabel(localized(inBits ? "Show speeds in bytes" : "Show speeds in bits"))
         }
-        .frame(height: 24)
+    }
+
+    private func speedColumn(_ title: String, symbol: String, color: Color, _ value: Double) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(color)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(NetworkRateFormatter.rate(value, inBits: inBits))
+                    .font(PopoverFont.title)
+                    .monospacedDigit()
+                Text(title)
+                    .font(PopoverFont.detail)
+                    .foregroundStyle(PopoverColor.secondary)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
+
+    // MARK: Apps
+
+    private var appsUsingNetwork: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(localized("Apps using network"))
+                .font(PopoverFont.subheading)
+                .foregroundStyle(PopoverColor.secondary)
+            if let apps = traffic.apps, !apps.isEmpty {
+                ForEach(apps) { app in appRow(app) }
+            } else {
+                Text(traffic.apps == nil ? localized("Calculating…") : localized("No apps using the network"))
+                    .font(PopoverFont.row)
+                    .foregroundStyle(PopoverColor.tertiary)
+                    .frame(height: 20)
+            }
+        }
+    }
+
+    private func appRow(_ app: AppTraffic) -> some View {
+        HStack(spacing: 8) {
+            Image(nsImage: ProcessIcon.icon(for: app.pid))
+                .resizable()
+                .frame(width: 14, height: 14)
+            Text(app.name)
+                .font(PopoverFont.row)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Spacer(minLength: 8)
+            transfer(NetworkRateFormatter.compact(app.speed.downloadBytesPerSecond, inBits: inBits),
+                     NetworkRateFormatter.compact(app.speed.uploadBytesPerSecond, inBits: inBits))
+        }
+        .frame(height: 20)
+        .help(app.name)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var session: some View {
+        HStack(spacing: 8) {
+            Text(localized("This session"))
+                .font(PopoverFont.row)
+            Spacer(minLength: 8)
+            transfer(NetworkRateFormatter.amount(traffic.session.received),
+                     NetworkRateFormatter.amount(traffic.session.sent))
+        }
+        .frame(height: 24)
+        .help(localized("Since CbarDuo started"))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func transfer(_ download: String, _ upload: String) -> some View {
+        Text(verbatim: "↓\(download)  ↑\(upload)")
+            .font(PopoverFont.value)
+            .foregroundStyle(PopoverColor.secondary)
+            .monospacedDigit()
+            .lineLimit(1)
+            .fixedSize()
+            .accessibilityLabel("\(localized("Download")) \(download), \(localized("Upload")) \(upload)")
+    }
+
+    // MARK: Connection
 
     private func infoRow(_ title: String, _ value: String) -> some View {
         HStack(spacing: 8) {
@@ -116,87 +191,6 @@ struct NetworkDetailView: View {
         case .ethernet: return localized("Ethernet")
         case .other: return network.interfaceName ?? localized("Connected")
         case .none: return localized("Not connected")
-        }
-    }
-}
-
-/// Download and upload over the last minute: smooth filled curves on one
-/// shared scale, newest at the right edge.
-struct NetworkTrafficGraph: View {
-    let samples: [NetworkTrafficMonitor.Sample]
-    let slots: Int
-    let downloadColor: Color
-    let uploadColor: Color
-
-    /// Below this peak the graph stays flat instead of magnifying noise.
-    static let minimumScale: Double = 2_000
-
-    var body: some View {
-        GeometryReader { proxy in
-            let size = proxy.size
-            let peak = max(samples.map { max($0.download, $0.upload) }.max() ?? 0, Self.minimumScale)
-            ZStack {
-                series(samples.map(\.download), color: downloadColor, peak: peak, size: size)
-                series(samples.map(\.upload), color: uploadColor, peak: peak, size: size)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func series(_ values: [Double], color: Color, peak: Double, size: CGSize) -> some View {
-        let points = Self.points(values, peak: peak, size: size, slots: slots)
-        if points.count > 1 {
-            ZStack {
-                Self.curve(points, closingTo: size.height)
-                    .fill(LinearGradient(colors: [color.opacity(0.28), color.opacity(0)],
-                                         startPoint: .top, endPoint: .bottom))
-                Self.curve(points, closingTo: nil)
-                    .stroke(color, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
-            }
-        }
-    }
-
-    static func points(_ values: [Double], peak: Double, size: CGSize, slots: Int) -> [CGPoint] {
-        let step = size.width / CGFloat(max(slots - 1, 1))
-        let offset = CGFloat(max(slots - values.count, 0)) * step
-        let usable = size.height - 2
-        return values.suffix(slots).enumerated().map { index, value in
-            CGPoint(
-                x: offset + CGFloat(index) * step,
-                y: 1 + usable * (1 - CGFloat(min(max(value / peak, 0), 1)))
-            )
-        }
-    }
-
-    /// Catmull-Rom spline through the points, clamped so peaks never overshoot
-    /// the graph; closed down to `baseline` when given (for the fill).
-    static func curve(_ points: [CGPoint], closingTo baseline: CGFloat?) -> Path {
-        Path { path in
-            guard let first = points.first, let last = points.last else { return }
-            if let baseline {
-                path.move(to: CGPoint(x: first.x, y: baseline))
-                path.addLine(to: first)
-            } else {
-                path.move(to: first)
-            }
-            let top = points.map(\.y).min() ?? 0
-            let bottom = points.map(\.y).max() ?? 0
-            for index in 0..<(points.count - 1) {
-                let p0 = points[max(index - 1, 0)]
-                let p1 = points[index]
-                let p2 = points[index + 1]
-                let p3 = points[min(index + 2, points.count - 1)]
-                func clamp(_ point: CGPoint) -> CGPoint {
-                    CGPoint(x: point.x, y: min(max(point.y, top), bottom))
-                }
-                let control1 = clamp(CGPoint(x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6))
-                let control2 = clamp(CGPoint(x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6))
-                path.addCurve(to: p2, control1: control1, control2: control2)
-            }
-            if let baseline {
-                path.addLine(to: CGPoint(x: last.x, y: baseline))
-                path.closeSubpath()
-            }
         }
     }
 }

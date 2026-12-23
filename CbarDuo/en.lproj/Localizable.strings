@@ -248,6 +248,20 @@
 "%@ KB/s" = "%@ KB/s";
 "%@ MB/s" = "%@ MB/s";
 "%@ GB/s" = "%@ GB/s";
+"Apps using network" = "Apps using network";
+"No apps using the network" = "No apps using the network";
+"This session" = "This session";
+"Since CbarDuo started" = "Since CbarDuo started";
+"Show speeds in bits" = "Show speeds in bits";
+"Show speeds in bytes" = "Show speeds in bytes";
+"B/s" = "B/s";
+"b/s" = "b/s";
+"%@ B/s" = "%@ B/s";
+"%@ b/s" = "%@ b/s";
+"%@ Kb/s" = "%@ Kb/s";
+"%@ Mb/s" = "%@ Mb/s";
+"%@ Gb/s" = "%@ Gb/s";
+"%@ KB" = "%@ KB";
 
 /* Battery tab power */
 "Battery temperature" = "Battery temperature";

@@ -7,6 +7,7 @@ CbarDuo 1.5.0 opens sites your network blocks, gives you control of your microph
 - **Keep This Microphone:** when Bluetooth headphones connect, your Mac keeps using the current microphone, so the headphones play in full quality. Turn it on in the Microphone tab.
 - **New Settings window:** a glass window with a sidebar, and a live preview of the menu bar icon that stays in view.
 - **A popover to match:** the same glass cards and buttons, in your Mac's accent color. The tabs are now a glass slider: click one, or drag the highlight across.
+- **See what uses your network:** the Network tab shows your download and upload speed, the busiest apps, and how much was transferred since CbarDuo started. Click **B/s** to switch between bytes and bits. This takes the place of the graph.
 - **A desktop widget that fits in:** it now has the same glass as macOS's own widgets and follows the widget style you choose in System Settings. While charging is on hold, it shows a pause sign.
 
 ### Improvements

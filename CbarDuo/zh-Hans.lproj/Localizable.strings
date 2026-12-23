@@ -248,6 +248,20 @@
 "%@ KB/s" = "%@ KB/s";
 "%@ MB/s" = "%@ MB/s";
 "%@ GB/s" = "%@ GB/s";
+"Apps using network" = "使用网络的 App";
+"No apps using the network" = "没有 App 正在使用网络";
+"This session" = "本次会话";
+"Since CbarDuo started" = "自 CbarDuo 启动以来";
+"Show speeds in bits" = "以比特显示速度";
+"Show speeds in bytes" = "以字节显示速度";
+"B/s" = "B/s";
+"b/s" = "b/s";
+"%@ B/s" = "%@ B/s";
+"%@ b/s" = "%@ b/s";
+"%@ Kb/s" = "%@ Kb/s";
+"%@ Mb/s" = "%@ Mb/s";
+"%@ Gb/s" = "%@ Gb/s";
+"%@ KB" = "%@ KB";
 
 /* Battery tab power */
 "Battery temperature" = "电池温度";

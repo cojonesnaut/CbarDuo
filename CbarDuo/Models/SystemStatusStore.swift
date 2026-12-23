@@ -76,7 +76,7 @@ final class SystemStatusStore: ObservableObject {
             if self?.batteryTimeTimer != nil { self?.updateBatteryTimeEstimate() }
         }
         networkService.onStatusChange = { [weak self] value in
-            // The traffic graph follows the real interface even while a debug
+            // The Network tab follows the real interface even while a debug
             // or marketing status is staged over it.
             NetworkTrafficMonitor.shared.setInterface(value.isConnected ? value.interfaceName : nil)
             #if DEBUG

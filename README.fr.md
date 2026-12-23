@@ -53,7 +53,7 @@ La version 1.4.10 actuelle ajoute l'icône VPN de macOS, le défilement sur les 
 - Langage visuel Duo natif raffiné, indicateur Wi-Fi arrondi, anneau de batterie, indicateurs de volume et présentation de la charge
 - États automatiques Wi-Fi, Ethernet et hors ligne
 - Affichage du nom du réseau Wi-Fi et contrôle public de l'alimentation Wi-Fi
-- Vitesse de téléchargement et d'envoi en direct dans la ligne Réseau de la fenêtre
+- Vitesse de téléchargement et d'envoi en direct dans l'onglet Réseau de la fenêtre, apps utilisant le réseau et volume transféré depuis le lancement de CbarDuo
 - **Activer DPI :** ouvre les sites bloqués par votre réseau sans VPN, en permanence ou automatiquement selon l'app, le réseau Wi-Fi ou l'heure (à configurer dans Réglages → Réseau)
 - Choix du serveur DNS : Automatique, Cloudflare, Google ou Quad9
 - Coupure du micro depuis la fenêtre ou avec un raccourci clavier de votre choix ; les points deviennent rouges tant que le micro est coupé

@@ -248,6 +248,20 @@
 "%@ KB/s" = "%@ KB/s";
 "%@ MB/s" = "%@ MB/s";
 "%@ GB/s" = "%@ GB/s";
+"Apps using network" = "使用網路的 App";
+"No apps using the network" = "沒有 App 正在使用網路";
+"This session" = "本次工作階段";
+"Since CbarDuo started" = "自 CbarDuo 啟動以來";
+"Show speeds in bits" = "以位元顯示速度";
+"Show speeds in bytes" = "以位元組顯示速度";
+"B/s" = "B/s";
+"b/s" = "b/s";
+"%@ B/s" = "%@ B/s";
+"%@ b/s" = "%@ b/s";
+"%@ Kb/s" = "%@ Kb/s";
+"%@ Mb/s" = "%@ Mb/s";
+"%@ Gb/s" = "%@ Gb/s";
+"%@ KB" = "%@ KB";
 
 /* Battery tab power */
 "Battery temperature" = "電池溫度";

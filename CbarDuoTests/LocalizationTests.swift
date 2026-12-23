@@ -120,7 +120,21 @@ final class LocalizationTests: XCTestCase {
         "The listed sites are being opened.",
         "On because of %@.",
         "Another app is using the proxy setting (%@). Continues when it stops.",
-        "macOS didn’t accept the proxy setting."
+        "macOS didn’t accept the proxy setting.",
+        "Apps using network",
+        "No apps using the network",
+        "This session",
+        "Since CbarDuo started",
+        "Show speeds in bits",
+        "Show speeds in bytes",
+        "B/s",
+        "b/s",
+        "%@ B/s",
+        "%@ b/s",
+        "%@ Kb/s",
+        "%@ Mb/s",
+        "%@ Gb/s",
+        "%@ KB"
     ]
 
     func testAllSupportedLocalizationResourcesExist() {

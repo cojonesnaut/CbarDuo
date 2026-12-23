@@ -53,7 +53,7 @@ The current 1.4.10 release adds macOS's VPN icon, scrolling on the volume slider
 - Refined native Duo visual language, rounded Wi-Fi indicator, Battery Ring, volume indicators, and charging presentation
 - Automatic Wi-Fi, Ethernet, and offline network states
 - Wi-Fi network name display and public Wi-Fi power control
-- Live download and upload speed in the popover’s Network row
+- Live download and upload speed in the popover’s Network tab, the apps using the network, and how much was transferred since CbarDuo started
 - **Enable DPI:** open sites your network blocks without a VPN, always or automatically by app, Wi-Fi network or time of day (set it up in Settings → Network)
 - DNS server choice: Automatic, Cloudflare, Google, or Quad9
 - Mute the microphone from the popover or with a keyboard shortcut you choose; the dots turn red while it is muted

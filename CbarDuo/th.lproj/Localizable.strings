@@ -244,6 +244,20 @@
 "%@ KB/s" = "%@ KB/s";
 "%@ MB/s" = "%@ MB/s";
 "%@ GB/s" = "%@ GB/s";
+"Apps using network" = "แอปที่ใช้เครือข่าย";
+"No apps using the network" = "ไม่มีแอปที่ใช้เครือข่าย";
+"This session" = "เซสชันนี้";
+"Since CbarDuo started" = "ตั้งแต่เปิด CbarDuo";
+"Show speeds in bits" = "แสดงความเร็วเป็นบิต";
+"Show speeds in bytes" = "แสดงความเร็วเป็นไบต์";
+"B/s" = "B/s";
+"b/s" = "b/s";
+"%@ B/s" = "%@ B/s";
+"%@ b/s" = "%@ b/s";
+"%@ Kb/s" = "%@ Kb/s";
+"%@ Mb/s" = "%@ Mb/s";
+"%@ Gb/s" = "%@ Gb/s";
+"%@ KB" = "%@ KB";
 
 /* Battery tab power */
 "Battery temperature" = "อุณหภูมิแบตเตอรี่";
