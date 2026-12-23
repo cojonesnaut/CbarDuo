@@ -4,6 +4,26 @@
         <title>CbarDuo</title>
         <link>https://github.com/cojonesnaut/CbarDuo/releases</link>
         <item>
+            <title>1.5.0</title>
+            <pubDate>Wed, 23 Dec 2026 23:52:25 +0000</pubDate>
+            <sparkle:version>20</sparkle:version>
+            <sparkle:shortVersionString>1.5.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:fullReleaseNotesLink>https://github.com/cojonesnaut/CbarDuo/releases/tag/v1.5.0</sparkle:fullReleaseNotesLink>
+            <description><![CDATA[
+                <h2>CbarDuo 1.5.0</h2>
+                <ul>
+                    <li>Enable DPI opens sites your network blocks, without a VPN; off until you turn it on in Settings → Network</li>
+                    <li>Mute your microphone from the popover or with a keyboard shortcut, and keep using it when Bluetooth headphones connect</li>
+                    <li>The Network tab shows your speeds, the busiest apps and the traffic since CbarDuo started</li>
+                    <li>A new glass Settings window, with a popover and desktop widget to match</li>
+                    <li>Less memory: about 38 MB instead of 62 MB once Settings has been opened</li>
+                    <li>After updating, macOS may ask again for Bluetooth and Location access</li>
+                </ul>
+            ]]></description>
+            <enclosure url="https://github.com/cojonesnaut/CbarDuo/releases/download/v1.5.0/CbarDuo-1.5.0.dmg" length="3648255" type="application/octet-stream" sparkle:edSignature="7bd5RhWzGUW7qPlO4VTIP+ov+Q6XuFGDYzv6hDS2k97TO0S70n/sBcwqsABOHUNbxkPb8MUD7f8IPEuGbEiqAg=="/>
+        </item>
+        <item>
             <title>1.4.10</title>
             <pubDate>Wed, 23 Dec 2026 09:54:36 +0000</pubDate>
             <sparkle:version>19</sparkle:version>

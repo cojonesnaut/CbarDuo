@@ -4,7 +4,7 @@
 
 Индикатор в стиле iPhone Duo для строки меню macOS: батарея, сеть и громкость в одном значке.
 
-[**Скачать CbarDuo 1.4.10**](https://github.com/cojonesnaut/CbarDuo/releases/download/v1.4.10/CbarDuo-1.4.10.dmg) · [Все версии](https://github.com/cojonesnaut/CbarDuo/releases) · [English](README.md)
+[**Скачать CbarDuo 1.5.0**](https://github.com/cojonesnaut/CbarDuo/releases/download/v1.5.0/CbarDuo-1.5.0.dmg) · [Все версии](https://github.com/cojonesnaut/CbarDuo/releases) · [English](README.md)
 
 CbarDuo 1.5.0 (сборка 20) · macOS 15 Sequoia или новее · только Apple Silicon
 
@@ -22,9 +22,9 @@ CbarDuo 1.5.0 (сборка 20) · macOS 15 Sequoia или новее · тол�
 
 ### Шаг 1. Скачать CbarDuo
 
-Нажмите «Скачать CbarDuo 1.4.10» выше. Браузер загрузит файл:
+Нажмите «Скачать CbarDuo 1.5.0» выше. Браузер загрузит файл:
 
-`CbarDuo-1.4.10.dmg`
+`CbarDuo-1.5.0.dmg`
 
 Обычному пользователю нужен только этот DMG. Не скачивайте:
 
@@ -35,13 +35,13 @@ CbarDuo 1.5.0 (сборка 20) · macOS 15 Sequoia или новее · тол�
 
 Если вы открыли страницу [Releases](https://github.com/cojonesnaut/CbarDuo/releases):
 
-1. Найдите последнюю версию **CbarDuo 1.4.10**.
+1. Найдите последнюю версию **CbarDuo 1.5.0**.
 2. Внизу страницы откройте список **Assets**.
-3. Скачайте **CbarDuo-1.4.10.dmg**.
+3. Скачайте **CbarDuo-1.5.0.dmg**.
 
 ### Шаг 2. Установить
 
-1. Дважды щёлкните `CbarDuo-1.4.10.dmg`.
+1. Дважды щёлкните `CbarDuo-1.5.0.dmg`.
 2. Finder откроет окно образа диска.
 3. Перетащите `CbarDuo.app` в папку **Программы / Applications**.
 4. Дождитесь окончания копирования.
@@ -158,9 +158,9 @@ CbarDuo — независимый проект и не связан с Apple In
 
 ## Целостность загрузки
 
-SHA-256 официального DMG CbarDuo 1.4.10:
+SHA-256 официального DMG CbarDuo 1.5.0:
 
-`386dda8eb01360762451c98975457ccd0e5758221ea17be2780d6d90c8d25e91`
+`799e88ccd26870ab5507a7af03ce9e402233811aff0714ea4ab7b39d3d9984f7`
 
 Обычному пользователю это проверять не нужно. Строка для тех, кто хочет убедиться, что файл не подменили.
 
