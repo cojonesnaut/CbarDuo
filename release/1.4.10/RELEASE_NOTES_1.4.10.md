@@ -10,6 +10,7 @@ CbarDuo 1.4.10 shows macOS's own VPN icon while a VPN is connected, and makes th
 - **Muted background apps stay muted:** a menu bar app or helper you muted or turned down could play at full volume for up to two seconds when it made its next sound, and disappeared from the list in between.
 - **Alert sounds follow your output:** switching the output in CbarDuo now moves alert sounds too, if they were playing through the same device. Alert sounds you sent to another device stay there.
 - **The menu bar icon is less likely to disappear** when your Mac is very low on disk space.
+- **Cleaner battery number:** the thin line above the battery percentage in the menu bar is gone.
 
 ### Updating
 - **From 1.4.4 or later:** CbarDuo offers this update inside the app (or use Check for Updates… in Settings).
@@ -31,4 +32,4 @@ CbarDuo 1.4.10 shows macOS's own VPN icon while a VPN is connected, and makes th
    ```
 
 Build 19 · SHA-256 of CbarDuo-1.4.10.dmg:
-`c2ee4b04cdc94084ee9bcf65f7c07dea7afe7938a45c11e5d7c37531d2b7441c`
+`386dda8eb01360762451c98975457ccd0e5758221ea17be2780d6d90c8d25e91`
