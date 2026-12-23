@@ -1,7 +1,7 @@
 CbarDuo 1.5.0 opens sites your network blocks, gives you control of your microphone, and brings a new Settings window, all while using less memory.
 
 ### What's new
-- **Enable DPI:** opens sites your network blocks, without a VPN. Turn it on in **Settings → Network**, or let it switch on by itself for certain apps, Wi-Fi networks or times of day. Discord is already in the list, and you can add any site. **Test Sites** shows what is blocked and what gets it open. It is off until you turn it on.
+- **Enable DPI:** opens sites your network blocks, without a VPN. Turn it on in **Settings → Network**, or let it switch on by itself for certain apps, Wi-Fi networks or times of day. You choose the sites: the list starts with one, and you can add any other. **Test Sites** shows what is blocked and what gets it open. It is off until you turn it on.
 - **Choose your DNS server:** Automatic, Cloudflare, Google or Quad9, in the same place.
 - **Mute your microphone** from the popover, or from anywhere with a keyboard shortcut you choose (right ⌘M unless you change it; turn it on in **Settings → General**). The dots in the menu bar icon turn red while it is muted.
 - **Keep This Microphone:** when Bluetooth headphones connect, your Mac keeps using the current microphone, so the headphones play in full quality. Turn it on in the Microphone tab.
@@ -11,7 +11,7 @@ CbarDuo 1.5.0 opens sites your network blocks, gives you control of your microph
 - **A desktop widget that fits in:** it now has the same glass as macOS's own widgets and follows the widget style you choose in System Settings. While charging is on hold, it shows a pause sign.
 
 ### Improvements
-- **Less memory:** on a MacBook Air, about 38 MB instead of 62 MB once Settings has been opened, and about 24 MB instead of 38 MB before that.
+- **Less memory:** on a MacBook Air, about 38 MB instead of 62 MB once Settings has been opened, and about 26 MB instead of 38 MB before that.
 - **The menu bar icon appears right away,** without waiting for you to answer macOS's Bluetooth question.
 - The switches in the popover are macOS's own.
 
