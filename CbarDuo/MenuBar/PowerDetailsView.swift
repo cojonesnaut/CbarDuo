@@ -66,7 +66,6 @@ struct PowerDetailsView: View {
                         .font(.system(size: 8, weight: .semibold))
                         .rotationEffect(.degrees(appsExpanded ? 90 : 0))
                     Text(localized("Apps using significant energy"))
-                        .foregroundStyle(PopoverColor.text)
                     Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
@@ -120,6 +119,7 @@ struct PowerDetailsView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(label)
                     .font(.system(size: 11))
+                    .foregroundStyle(PopoverColor.secondary)
                 if let caption {
                     Text(caption)
                         .font(.system(size: 9.5))
@@ -129,7 +129,6 @@ struct PowerDetailsView: View {
             Spacer(minLength: 8)
             Text(value)
                 .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(PopoverColor.secondary)
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .frame(minWidth: 44, alignment: .trailing)

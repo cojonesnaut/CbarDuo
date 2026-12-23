@@ -229,7 +229,7 @@ private struct MixerEmptyState: View {
             Text(text)
                 .font(PopoverFont.row)
         }
-        .foregroundStyle(PopoverColor.tertiary)
+        .foregroundStyle(PopoverColor.secondary)
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
         .accessibilityElement(children: .combine)

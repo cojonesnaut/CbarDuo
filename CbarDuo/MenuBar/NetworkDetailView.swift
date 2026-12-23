@@ -14,6 +14,20 @@ struct NetworkDetailView: View {
     var body: some View {
         let network = statusStore.status.network
         let speed = (network.isConnected ? traffic.rate : nil) ?? .zero
+        VStack(spacing: PopoverStyle.spacing) {
+            card(network, speed)
+            PopoverFooterButton(
+                title: localized("Network Settings…"),
+                symbol: "gearshape",
+                action: onOpenNetworkSettings
+            )
+            .padding(.top, 2)
+        }
+        .onAppear { traffic.viewAppeared() }
+        .onDisappear { traffic.viewDisappeared() }
+    }
+
+    private func card(_ network: NetworkStatus, _ speed: NetworkSpeed) -> some View {
         PopoverCard(
             title: localized("Network"),
             symbol: "network",
@@ -38,19 +52,7 @@ struct NetworkDetailView: View {
                 }
                 infoRow(localized("IP Address"), network.isConnected ? (displayedIPAddress ?? "–") : "–")
             }
-
-            PopoverDivider()
-
-            Button(action: onOpenNetworkSettings) {
-                Text(localized("Network Settings…"))
-                    .font(PopoverFont.row)
-                    .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
         }
-        .onAppear { traffic.viewAppeared() }
-        .onDisappear { traffic.viewDisappeared() }
     }
 
     /// Marketing captures show a placeholder instead of the Mac's real address.
@@ -110,7 +112,7 @@ struct NetworkDetailView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(localized("Apps using network"))
                 .font(PopoverFont.subheading)
-                .foregroundStyle(PopoverColor.secondary)
+                .foregroundStyle(PopoverColor.tertiary)
             if let apps = traffic.apps, !apps.isEmpty {
                 ForEach(apps) { app in appRow(app) }
             } else {
@@ -144,6 +146,7 @@ struct NetworkDetailView: View {
         HStack(spacing: 8) {
             Text(localized("This session"))
                 .font(PopoverFont.row)
+                .foregroundStyle(PopoverColor.tertiary)
             Spacer(minLength: 8)
             transfer(NetworkRateFormatter.amount(traffic.session.received),
                      NetworkRateFormatter.amount(traffic.session.sent))
@@ -169,6 +172,7 @@ struct NetworkDetailView: View {
         HStack(spacing: 8) {
             Text(title)
                 .font(PopoverFont.row)
+                .foregroundStyle(PopoverColor.tertiary)
             Spacer(minLength: 8)
             Text(value)
                 .font(PopoverFont.value)

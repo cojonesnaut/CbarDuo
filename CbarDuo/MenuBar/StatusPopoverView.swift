@@ -396,7 +396,6 @@ struct BatteryStatusRow: View {
                     if let trailingValue {
                         Text(trailingValue)
                             .font(PopoverFont.detail)
-                            .foregroundStyle(PopoverColor.secondary)
                             .monospacedDigit()
                     }
                 }
@@ -421,7 +420,7 @@ struct BatteryStatusRow: View {
             if showsDisclosure {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(PopoverColor.tertiary)
+                    .foregroundStyle(PopoverColor.secondary)
             }
         }
         .frame(height: 36)
@@ -693,7 +692,7 @@ private struct BluetoothSummaryRow: View {
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
                 .font(.system(size: 9, weight: .semibold))
-                .foregroundStyle(PopoverColor.tertiary)
+                .foregroundStyle(PopoverColor.secondary)
         }
         .frame(height: 36)
         .contentShape(Rectangle())

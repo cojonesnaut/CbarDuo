@@ -40,14 +40,16 @@ enum PopoverFont {
     static let accessory = Font.system(size: 9, weight: .semibold)
 }
 
-/// Text colors, the same on every tab: names in `text`; values, notes and icons
-/// in `secondary`. Not SwiftUI's own `.secondary`, which glass makes much
-/// fainter.
+/// Text colors, the same on every tab. Not SwiftUI's own `.secondary`, which
+/// glass makes much fainter.
 enum PopoverColor {
+    /// The figures a tab is about, and names of apps, devices and switches.
     /// Not quite solid: glass turns solid text pure white, which glares.
     static let text = Color.primary.opacity(0.99)
+    /// Labels beside figures, details, notes, icons and buttons.
     static let secondary = Color.primary.opacity(0.79)
-    static let tertiary = Color.primary.opacity(0.5)
+    /// What is only there for reference on the Network tab, and empty lists.
+    static let tertiary = Color.primary.opacity(0.395)
     static let divider = Color.primary.opacity(0.12)
 }
 

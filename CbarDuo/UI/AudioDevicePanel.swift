@@ -80,12 +80,12 @@ struct AudioDevicePanel<Slider: View>: View {
                     HStack(spacing: 10) {
                         Image(systemName: "gearshape")
                             .font(PopoverFont.listIcon)
-                            .foregroundStyle(PopoverColor.secondary)
                             .frame(width: 20)
                         Text(localized("Sound Settings…"))
                             .font(PopoverFont.row)
                         Spacer(minLength: 0)
                     }
+                    .foregroundStyle(PopoverColor.secondary)
                     .frame(height: 28)
                     .contentShape(Rectangle())
                 }

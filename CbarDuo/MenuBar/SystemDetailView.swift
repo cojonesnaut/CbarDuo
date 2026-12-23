@@ -119,6 +119,7 @@ struct SystemDetailView: View {
             chevron(expanded)
             Text(title)
                 .font(Fonts.row)
+                .foregroundStyle(PopoverColor.secondary)
                 .lineLimit(1)
                 // Longer translations (French "Processeur") shrink rather than truncate.
                 .minimumScaleFactor(0.75)
@@ -126,7 +127,6 @@ struct SystemDetailView: View {
             UsageBar(fraction: value ?? 0, color: usageColor(value ?? 0))
             Text(value.map { localized("%d%%", Int(($0 * 100).rounded())) } ?? "-")
                 .font(Fonts.value)
-                .foregroundStyle(PopoverColor.secondary)
                 .monospacedDigit()
                 .frame(width: 38, alignment: .trailing)
         }
@@ -154,6 +154,7 @@ struct SystemDetailView: View {
                 chevron($expandedMemory)
                 Text(localized("Pressure"))
                     .font(Fonts.row)
+                    .foregroundStyle(PopoverColor.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                 if let pressure = snapshot.pressure {
@@ -199,6 +200,7 @@ struct SystemDetailView: View {
         HStack(spacing: 8) {
             Text(title)
                 .font(Fonts.secondaryRow)
+                .foregroundStyle(PopoverColor.secondary)
             Spacer(minLength: 8)
             Text(value)
                 .font(Fonts.value)

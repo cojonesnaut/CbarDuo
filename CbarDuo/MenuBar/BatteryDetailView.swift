@@ -41,7 +41,7 @@ struct BatteryDetailView: View {
                             .foregroundStyle(PopoverColor.secondary)
                         Image(systemName: "chevron.right")
                             .font(.system(size: 9, weight: .semibold))
-                            .foregroundStyle(PopoverColor.tertiary)
+                            .foregroundStyle(PopoverColor.secondary)
                     }
                     .frame(height: 32)
                     .contentShape(Rectangle())
@@ -71,6 +71,7 @@ struct BatteryDetailView: View {
             )
             .padding(.top, 2)
         }
+        .foregroundStyle(PopoverColor.text)
         .onAppear { health = BatteryHealth.read() }
     }
 
@@ -104,12 +105,12 @@ struct BatteryDetailView: View {
         HStack(spacing: 8) {
             Text(title)
                 .font(PopoverFont.row)
+                .foregroundStyle(PopoverColor.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Spacer(minLength: 8)
             Text(value)
                 .font(PopoverFont.value)
-                .foregroundStyle(PopoverColor.secondary)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
