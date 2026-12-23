@@ -40,4 +40,4 @@ CbarDuo 1.5.0 opens sites your network blocks, gives you control of your microph
    ```
 
 Build 20 · SHA-256 of CbarDuo-1.5.0.dmg:
-`c2ae6431097e1a2e5389370d07db38d4eaffbea8a149d68e45ea563af4a39b6e`
+`31a18cb9e1d9b500cb12a8fdd7180506533e9adb1fa00272fb8581ccf84c2643`
