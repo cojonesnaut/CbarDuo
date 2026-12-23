@@ -713,6 +713,8 @@ struct DuoCenterGlyph: View {
                 )
             } else if case .ethernet = state {
                 DuoEthernetGlyph(size: size, color: glyphColor)
+            } else if case .vpn = state {
+                DuoVPNGlyph(size: size)
             } else {
                 Image(systemName: Self.symbolName(for: state))
                     .font(.system(size: symbolSize, weight: .semibold))
@@ -728,6 +730,7 @@ struct DuoCenterGlyph: View {
         switch state {
         case .wifi: "wifi"
         case .ethernet: "cable.connector.horizontal"
+        case .vpn: DuoVPNGlyph.fallbackSymbol
         case .offline: "network.slash"
         case .other: "ellipsis.circle"
         case .unavailable: "network.slash"
@@ -746,7 +749,7 @@ struct DuoCenterGlyph: View {
 
     private var symbolSize: CGFloat {
         switch state {
-        case .ethernet, .other, .airPodsPro, .airPodsMax, .airPods, .headphones, .audioDevice,
+        case .ethernet, .vpn, .other, .airPodsPro, .airPodsMax, .airPods, .headphones, .audioDevice,
              .adaptiveBrightness, .performanceCPU, .performanceMemory, .performanceThermal, .adaptiveEntry:
             size * 0.92
         case .wifi, .offline, .unavailable: size
@@ -899,7 +902,7 @@ private extension DuoCenterState {
     var isTemporaryAudioState: Bool {
         switch self {
         case .airPodsPro, .airPodsMax, .airPods, .headphones, .audioDevice: true
-        case .wifi, .ethernet, .offline, .other, .unavailable,
+        case .wifi, .ethernet, .vpn, .offline, .other, .unavailable,
              .adaptiveBrightness, .performanceCPU, .performanceMemory, .performanceThermal, .adaptiveEntry:
             false
         }

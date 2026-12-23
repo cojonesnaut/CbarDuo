@@ -132,6 +132,14 @@ final class AudioOutputService {
             return false
         }
 
+        // Read before the switch; afterwards the two never match.
+        let effectsFollow = Self.soundEffectsFollow(
+            effects: readUInt32(
+                objectID: Self.systemObject,
+                selector: kAudioHardwarePropertyDefaultSystemOutputDevice
+            ) ?? kAudioObjectUnknown,
+            output: readDefaultOutputDeviceID()
+        )
         var value = deviceID
         let result = AudioObjectSetPropertyData(
             Self.systemObject,
@@ -141,8 +149,32 @@ final class AudioOutputService {
             UInt32(MemoryLayout<AudioDeviceID>.size),
             &value
         )
+        if result == noErr, effectsFollow {
+            moveSoundEffects(to: deviceID)
+        }
         refresh(rebindDeviceListeners: true)
         return result == noErr && currentDefaultDeviceID == deviceID
+    }
+
+    /// Whether alert sounds play through the selected output. macOS exposes no
+    /// readable flag for that choice in Sound settings, which simply moves both
+    /// devices at once, so equal devices are read as it. Alert sounds the user
+    /// sent to another device are left alone.
+    nonisolated static func soundEffectsFollow(effects: AudioDeviceID, output: AudioDeviceID) -> Bool {
+        effects != kAudioObjectUnknown && effects == output
+    }
+
+    /// Some outputs (AirPlay, aggregates) refuse the role; alert sounds then
+    /// stay where they are.
+    private func moveSoundEffects(to deviceID: AudioDeviceID) {
+        var eligible: UInt32 = 0
+        try? deviceID.read(
+            kAudioDevicePropertyDeviceCanBeDefaultSystemDevice,
+            scope: kAudioDevicePropertyScopeOutput,
+            into: &eligible
+        )
+        guard eligible != 0 else { return }
+        try? Self.systemObject.write(kAudioHardwarePropertyDefaultSystemOutputDevice, value: deviceID)
     }
 
     /// Switches the system default input device. Reading and switching the
@@ -192,6 +224,32 @@ final class AudioOutputService {
         publish(status)
     }
 
+    /// Re-reads only the call mode when the headset changes format. Not a full
+    /// refresh: mid-switch it can report no channels, which would briefly drop
+    /// it from the device list.
+    private func refreshCallMode() {
+        guard var status = lastStatus else { return }
+        status.outputIsInCallMode = readIsInCallMode(deviceID: currentDefaultDeviceID)
+        publish(status)
+    }
+
+    private func readIsInCallMode(deviceID: AudioDeviceID) -> Bool {
+        let transport = transport(of: deviceID)
+        guard transport.isBluetooth else { return false }
+        var sampleRate: Float64 = 0
+        try? deviceID.read(kAudioDevicePropertyNominalSampleRate, into: &sampleRate)
+        return AudioStatus.isCallMode(
+            transport: transport,
+            outputChannels: deviceID.readOutputChannelCount(),
+            sampleRate: sampleRate
+        )
+    }
+
+    private func transport(of deviceID: AudioDeviceID) -> AudioDeviceTransport {
+        transport(from: readUInt32(objectID: deviceID, selector: kAudioDevicePropertyTransportType)
+            ?? kAudioDeviceTransportTypeUnknown)
+    }
+
     private func refresh(rebindDeviceListeners: Bool) {
         let defaultDeviceID = readDefaultOutputDeviceID()
         if rebindDeviceListeners || defaultDeviceID != currentDefaultDeviceID {
@@ -225,7 +283,8 @@ final class AudioOutputService {
                 availableOutputs: outputDevices,
                 defaultInput: defaultInput,
                 availableInputs: inputDevices,
-                inputVolume: inputVolume
+                inputVolume: inputVolume,
+                outputIsInCallMode: readIsInCallMode(deviceID: defaultDeviceID)
             )
         )
     }
@@ -262,12 +321,29 @@ final class AudioOutputService {
             mElement: kAudioObjectPropertyElementMain
         )
         addresses.append(aliveAddress)
+        if transport(of: currentDefaultDeviceID).isBluetooth {
+            addresses.append(AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyNominalSampleRate,
+                mScope: kAudioObjectPropertyScopeGlobal,
+                mElement: kAudioObjectPropertyElementMain
+            ))
+            addresses.append(AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyStreamConfiguration,
+                mScope: kAudioDevicePropertyScopeOutput,
+                mElement: kAudioObjectPropertyElementMain
+            ))
+        }
 
         for var address in addresses {
-            let levelOnly = address.mSelector != kAudioDevicePropertyDeviceIsAlive
+            let selector = address.mSelector
             let listener: PropertyListener = { [weak self] _, _ in
                 Task { @MainActor in
-                    if levelOnly { self?.refreshVolumes() } else { self?.refresh() }
+                    switch selector {
+                    case kAudioDevicePropertyDeviceIsAlive: self?.refresh()
+                    case kAudioDevicePropertyNominalSampleRate, kAudioDevicePropertyStreamConfiguration:
+                        self?.refreshCallMode()
+                    default: self?.refreshVolumes()
+                    }
                 }
             }
             guard AudioObjectAddPropertyListenerBlock(currentDefaultDeviceID, &address, listenerQueue, listener) == noErr else {
@@ -452,10 +528,6 @@ final class AudioOutputService {
             objectID: deviceID,
             selector: kAudioDevicePropertyDeviceUID
         ) ?? "audio-device-\(deviceID)"
-        let transportValue = readUInt32(
-            objectID: deviceID,
-            selector: kAudioDevicePropertyTransportType
-        ) ?? kAudioDeviceTransportTypeUnknown
         let alive = readUInt32(
             objectID: deviceID,
             selector: kAudioDevicePropertyDeviceIsAlive
@@ -464,7 +536,7 @@ final class AudioOutputService {
         return AudioDeviceStatus(
             uid: uid,
             name: name,
-            transport: transport(from: transportValue),
+            transport: transport(of: deviceID),
             isAlive: alive,
             modelUID: readString(objectID: deviceID, selector: kAudioDevicePropertyModelUID),
             manufacturer: readString(objectID: deviceID, selector: kAudioObjectPropertyManufacturer),

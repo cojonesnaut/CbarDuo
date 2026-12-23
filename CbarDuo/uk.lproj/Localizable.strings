@@ -259,3 +259,4 @@
 "No apps using the GPU" = "Немає програм, що використовують GPU";
 "Adaptive Ring When Charged" = "Адаптивне кільце після заряджання";
 "Once fully charged on power, show system activity instead of the battery." = "Після повного заряджання від мережі показувати активність системи замість батареї.";
+"Reduced sound quality while this headset’s microphone is in use. Using another microphone restores it." = "Якість звуку знижено, поки використовується мікрофон цієї гарнітури. Інший мікрофон поверне звичайну якість.";

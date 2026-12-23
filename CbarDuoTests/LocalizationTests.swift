@@ -48,7 +48,8 @@ final class LocalizationTests: XCTestCase {
         "Open Battery Settings",
         "No output devices",
         "Refresh",
-        "Network Settings…"
+        "Network Settings…",
+        "Reduced sound quality while this headset’s microphone is in use. Using another microphone restores it."
     ]
 
     func testAllSupportedLocalizationResourcesExist() {

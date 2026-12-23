@@ -239,3 +239,4 @@
 "No apps using the GPU" = "GPU'yu kullanan uygulama yok";
 "Adaptive Ring When Charged" = "Şarj Dolunca Uyarlanabilir Halka";
 "Once fully charged on power, show system activity instead of the battery." = "Güce bağlıyken pil tamamen dolduğunda pil yerine sistem etkinliğini göster.";
+"Reduced sound quality while this headset’s microphone is in use. Using another microphone restores it." = "Bu kulaklığın mikrofonu kullanılırken ses kalitesi düşer. Başka bir mikrofon kullanmak kaliteyi geri getirir.";

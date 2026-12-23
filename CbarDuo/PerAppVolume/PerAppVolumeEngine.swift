@@ -48,6 +48,8 @@ final class PerAppVolumeEngine: ObservableObject {
         isStarted = true
         volumes = store.load()
         outputDevices = TapOutputDevice.currentOutputs()
+        // Before the first read, so silent adjusted agents are in it.
+        updateTracking()
         processMonitor.start()
         installHALListeners()
         appsSubscription = processMonitor.$apps

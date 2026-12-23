@@ -1,3 +1,4 @@
+import CoreAudio
 import XCTest
 @testable import CbarDuo
 
@@ -162,10 +163,28 @@ final class HardwareIntegrationTests: XCTestCase {
         guard let other = initial.selectableOutputs.first(where: { $0.uid != originalUID }) else {
             throw XCTSkip("Need at least two output devices that can be the system default")
         }
-        defer { _ = service.setDefaultOutput(uid: originalUID) }
+        let effects = kAudioHardwarePropertyDefaultSystemOutputDevice
+        var originalEffects = AudioObjectID.unknown
+        try AudioObjectID.system.read(effects, into: &originalEffects)
+        defer {
+            _ = service.setDefaultOutput(uid: originalUID)
+            try? AudioObjectID.system.write(effects, value: originalEffects)
+        }
 
+        // Alert sounds on the selected output move with it.
+        try AudioObjectID.system.write(effects, value: AudioObjectID.readDefaultOutputDevice())
         XCTAssertTrue(service.setDefaultOutput(uid: other.uid))
         XCTAssertEqual(latest?.defaultOutput?.uid, other.uid)
+        var movedEffects = AudioObjectID.unknown
+        try AudioObjectID.system.read(effects, into: &movedEffects)
+        // Outputs such as AirPlay can't play alert sounds.
+        var eligible: UInt32 = 0
+        try AudioObjectID.readDefaultOutputDevice().read(
+            kAudioDevicePropertyDeviceCanBeDefaultSystemDevice,
+            scope: kAudioDevicePropertyScopeOutput,
+            into: &eligible
+        )
+        XCTAssertEqual(try movedEffects.readDeviceUID() == other.uid, eligible != 0)
         XCTAssertTrue(service.setDefaultOutput(uid: originalUID))
         XCTAssertEqual(latest?.defaultOutput?.uid, originalUID)
     }

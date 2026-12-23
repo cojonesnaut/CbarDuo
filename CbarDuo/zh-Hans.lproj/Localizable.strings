@@ -259,3 +259,4 @@
 "No apps using the GPU" = "没有 App 正在使用 GPU";
 "Adaptive Ring When Charged" = "充满电后显示 Adaptive Ring";
 "Once fully charged on power, show system activity instead of the battery." = "接通电源并充满电后，显示系统活动而不是电池。";
+"Reduced sound quality while this headset’s microphone is in use. Using another microphone restores it." = "此耳机的麦克风正在使用，音质已降低。改用其他麦克风即可恢复。";

@@ -65,6 +65,24 @@ final class PopoverRenderTests: XCTestCase {
     }
 
     @MainActor
+    func testRenderCallModeNotice() throws {
+        let savedTab = UserDefaults.standard.string(forKey: PreferenceKeys.popoverTab)
+        defer { UserDefaults.standard.set(savedTab, forKey: PreferenceKeys.popoverTab) }
+        func height(inCallMode: Bool) throws -> CGFloat {
+            let store = SystemStatusStore(startServices: false)
+            var audio = DebugAudioDeviceState.airPods.status
+            audio.outputIsInCallMode = inCallMode
+            store.applyDebugAudioStatus(audio)
+            let view = StatusPopoverView(statusStore: store, initialTab: .volume, onClose: {})
+                .background(Color(nsColor: .windowBackgroundColor))
+                .environment(\.colorScheme, .dark)
+            try writePNG(view, named: "CbarDuo-Popover-CallMode-\(inCallMode).png")
+            return NSHostingView(rootView: view).fittingSize.height
+        }
+        XCTAssertGreaterThan(try height(inCallMode: true), try height(inCallMode: false))
+    }
+
+    @MainActor
     func testRenderNativeMenuBarScaleComparison() throws {
         let status = DebugAudioDeviceState.builtIn.status
         let systemStatus = SystemStatus(

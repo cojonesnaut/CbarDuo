@@ -3,6 +3,7 @@ import Foundation
 enum DuoCenterState: Hashable {
     case wifi(WiFiSignalLevel)
     case ethernet
+    case vpn
     case offline
     case other
     case unavailable
@@ -158,6 +159,7 @@ struct DuoGlyphState: Equatable {
     private static func networkCenter(for network: NetworkStatus) -> DuoCenterState {
         guard network.isAvailable else { return .unavailable }
         guard network.isConnected else { return .offline }
+        if network.isVPNActive { return .vpn }
 
         switch network.transport {
         case .wifi:

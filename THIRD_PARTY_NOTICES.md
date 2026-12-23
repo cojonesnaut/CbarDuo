@@ -2,7 +2,7 @@
 
 ## Fader
 
-Per-app volume (`CbarDuo/PerAppVolume/`) is adapted from [Fader](https://github.com/pantafive/fader).
+Per-app volume (`CbarDuo/PerAppVolume/`), the Mac model icon (`CbarDuo/Utilities/MacModel.swift`), and the alert-sound switching in `CbarDuo/Services/AudioOutputService.swift` are adapted from [Fader](https://github.com/pantafive/fader).
 
 ```
 MIT License

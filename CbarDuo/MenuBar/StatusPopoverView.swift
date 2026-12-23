@@ -156,6 +156,9 @@ struct StatusPopoverView: View {
                 onSetVolume: statusStore.setVolume,
                 onSetMuted: statusStore.setMuted
             )
+            if statusStore.status.audio.outputIsInCallMode {
+                CallModeNotice()
+            }
         }
     }
 
@@ -712,6 +715,21 @@ private struct BluetoothSummaryRow: View {
     }
 }
 
+/// Why Bluetooth headphones suddenly sound bad, and how to fix it.
+private struct CallModeNotice: View {
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+            Text(localized("Reduced sound quality while this headset’s microphone is in use. Using another microphone restores it."))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(PopoverFont.detail)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// A connected Bluetooth audio device, marked when it is the current output.
 private struct BluetoothDeviceRow: View {
     let device: AudioDeviceStatus
@@ -719,7 +737,7 @@ private struct BluetoothDeviceRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: device.temporaryGlyph == .airPods ? "airpodspro" : "headphones")
+            Image(systemName: device.airPodsSymbol ?? "headphones")
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(.secondary)
                 .frame(width: 28)
