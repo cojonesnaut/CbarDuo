@@ -10,7 +10,7 @@
 
 [**Download CbarDuo 1.4.10**](https://github.com/cojonesnaut/CbarDuo/releases/download/v1.4.10/CbarDuo-1.4.10.dmg) · [**All Releases**](https://github.com/cojonesnaut/CbarDuo/releases) · [**Report a Bug**](https://github.com/cojonesnaut/CbarDuo/issues)
 
-CbarDuo 1.4.10 (Build 19) · macOS 15+ · Apple Silicon only · Free and Open Source
+CbarDuo 1.5.0 (Build 20) · macOS 15+ · Apple Silicon only · Free and Open Source
 
 > **Note:** CbarDuo is a fork of [DuoBar](https://github.com/Mikeli7666/DuoBar) by Mikeli7666.
 
@@ -54,6 +54,10 @@ The current 1.4.10 release adds macOS's VPN icon, scrolling on the volume slider
 - Automatic Wi-Fi, Ethernet, and offline network states
 - Wi-Fi network name display and public Wi-Fi power control
 - Live download and upload speed in the popover’s Network row
+- **Enable DPI:** open sites your network blocks without a VPN, always or automatically by app, Wi-Fi network or time of day (set it up in Settings → Network)
+- DNS server choice: Automatic, Cloudflare, Google, or Quad9
+- Mute the microphone from the popover or with a keyboard shortcut you choose; the dots turn red while it is muted
+- **Keep This Microphone:** stay on the current microphone when Bluetooth headphones connect, so they play in full quality
 - Optional Open on Hover popover behavior
 - Four-dot live volume indicator
 - Desktop Widget: the same 3-in-1 glyph on your desktop, draggable anywhere, in 3 sizes (turn it on in Settings)
@@ -81,7 +85,7 @@ The current 1.4.10 release adds macOS's VPN icon, scrolling on the volume slider
 3. Double-click the DMG and drag **CbarDuo.app** to **Applications**.
 4. Open Applications and launch CbarDuo. macOS will say it can't verify the app: open **System Settings → Privacy & Security**, click **Open Anyway** next to CbarDuo, and confirm. CbarDuo is a menu-bar utility and normally does not appear in the Dock.
 
-CbarDuo 1.4.10 is ad-hoc signed and not notarized by Apple, so the first launch needs **Open Anyway** once. Or skip that step: after copying CbarDuo to Applications, run this in Terminal, then open CbarDuo normally:
+CbarDuo 1.5.0 is ad-hoc signed and not notarized by Apple, so the first launch needs **Open Anyway** once. Or skip that step: after copying CbarDuo to Applications, run this in Terminal, then open CbarDuo normally:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/CbarDuo.app

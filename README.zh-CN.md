@@ -12,7 +12,7 @@
 
 [**下载 CbarDuo 1.4.10**](https://github.com/cojonesnaut/CbarDuo/releases/download/v1.4.10/CbarDuo-1.4.10.dmg) · [查看所有版本](https://github.com/cojonesnaut/CbarDuo/releases) · [English](README.md)
 
-CbarDuo 1.4.10（Build 19）· macOS 15 Sequoia 或更高版本 · 仅支持 Apple Silicon
+CbarDuo 1.5.0（Build 20）· macOS 15 Sequoia 或更高版本 · 仅支持 Apple Silicon
 
 > **注意：** CbarDuo 是 Mikeli7666 开发的 [DuoBar](https://github.com/Mikeli7666/DuoBar) 的分支。
 
@@ -57,7 +57,7 @@ CbarDuo 1.4.10（Build 19）· macOS 15 Sequoia 或更高版本 · 仅支持 App
 
 ### 第三步：第一次打开
 
-CbarDuo 1.4.10 使用临时（ad-hoc）签名，未经 Apple 公证。第一次打开时 macOS 会提示无法验证该 App：请打开 **系统设置 → 隐私与安全性**，点击 CbarDuo 旁边的 **仍要打开**，然后确认。只需操作一次。
+CbarDuo 1.5.0 使用临时（ad-hoc）签名，未经 Apple 公证。第一次打开时 macOS 会提示无法验证该 App：请打开 **系统设置 → 隐私与安全性**，点击 CbarDuo 旁边的 **仍要打开**，然后确认。只需操作一次。
 
 也可以跳过这一步：将 CbarDuo 拷贝到“应用程序”后，在终端中运行以下命令，然后正常打开 CbarDuo：
 
@@ -115,6 +115,10 @@ CbarDuo 常驻在菜单栏。图标中的三个部分分别表示：
 - 圆润的 Wi-Fi 指示器和精致的 Duo 视觉风格
 - 显示当前 Wi-Fi 网络名称（SSID）
 - 网络行实时显示下载和上传速度
+- **启用 DPI**：无需 VPN 即可打开被你的网络屏蔽的网站，可始终开启，或按 App、Wi-Fi 网络、时间段自动开启（在“设置 → 网络”中配置）
+- 选择 DNS 服务器：自动、Cloudflare、Google 或 Quad9
+- 在弹出面板中或用自定义快捷键将麦克风静音；静音时圆点变为红色
+- **继续使用此麦克风**：连接蓝牙耳机时继续使用当前麦克风，让耳机以完整音质播放
 - 直接在 CbarDuo 中打开或关闭 Wi-Fi
 - Wi-Fi、Ethernet 和离线网络状态
 - 音量状态、音量滑块、静音控制和切换输出设备（取决于音频设备是否支持）
@@ -137,7 +141,7 @@ CbarDuo 常驻在菜单栏。图标中的三个部分分别表示：
 
 ## 安全与隐私
 
-CbarDuo 1.4.10 使用临时（ad-hoc）签名，未经 Apple 公证。CbarDuo 不通过 Mac App Store 分发。
+CbarDuo 1.5.0 使用临时（ad-hoc）签名，未经 Apple 公证。CbarDuo 不通过 Mac App Store 分发。
 
 系统状态在本机处理：
 
