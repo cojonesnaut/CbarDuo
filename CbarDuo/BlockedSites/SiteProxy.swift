@@ -44,6 +44,9 @@ final class SiteProxy: @unchecked Sendable {
 
     var port: UInt16? { lock.withLock { listener?.port?.rawValue } }
 
+    /// Between asking for a port and having one.
+    var isStarting: Bool { lock.withLock { starting != nil } }
+
     var scriptURL: URL? { port.flatMap { URL(string: "http://127.0.0.1:\($0)/\(secret).pac") } }
 
     func setRoutes(_ routes: SiteRoutes) {

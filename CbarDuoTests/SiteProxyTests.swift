@@ -323,9 +323,9 @@ final class SiteProxyTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(200))
         XCTAssertEqual(listening(), before)
 
-        // Stopped before it was up.
+        // Stopped while it was on its way.
         let start = Task { try await proxy.start() }
-        await Task.yield()
+        while !proxy.isStarting, proxy.port == nil { await Task.yield() }
         proxy.stop()
         _ = await start.result
         try await Task.sleep(for: .milliseconds(200))
