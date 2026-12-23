@@ -4,7 +4,7 @@
 
 Компактний індикатор для рядка меню macOS: акумулятор, мережа й гучність в одному значку.
 
-[Завантажити CbarDuo 1.4.9](https://github.com/cojonesnaut/CbarDuo/releases/download/v1.4.9/CbarDuo-1.4.9.dmg) · [Усі версії](https://github.com/cojonesnaut/CbarDuo/releases) · [Повідомити про помилку](https://github.com/cojonesnaut/CbarDuo/issues)
+[Завантажити CbarDuo 1.4.10](https://github.com/cojonesnaut/CbarDuo/releases/download/v1.4.10/CbarDuo-1.4.10.dmg) · [Усі версії](https://github.com/cojonesnaut/CbarDuo/releases) · [Повідомити про помилку](https://github.com/cojonesnaut/CbarDuo/issues)
 
 CbarDuo 1.4.10 (збірка 19) · macOS 15+ · лише Apple Silicon · Безкоштовний проєкт із відкритим кодом
 
@@ -20,9 +20,9 @@ CbarDuo 1.4.10 (збірка 19) · macOS 15+ · лише Apple Silicon · Бе�
 
 ## 📥 Встановлення для початківців
 
-1. Відкрийте [реліз CbarDuo 1.4.9](https://github.com/cojonesnaut/CbarDuo/releases/tag/v1.4.9).
-2. У розділі **Assets** завантажте **CbarDuo-1.4.9.dmg**. Не завантажуйте `Source code (zip)` або `Source code (tar.gz)` — це вихідний код.
-3. Двічі клацніть файл **CbarDuo-1.4.9.dmg** і перетягніть **CbarDuo.app** до **Applications / Програми**.
+1. Відкрийте [реліз CbarDuo 1.4.10](https://github.com/cojonesnaut/CbarDuo/releases/tag/v1.4.10).
+2. У розділі **Assets** завантажте **CbarDuo-1.4.10.dmg**. Не завантажуйте `Source code (zip)` або `Source code (tar.gz)` — це вихідний код.
+3. Двічі клацніть файл **CbarDuo-1.4.10.dmg** і перетягніть **CbarDuo.app** до **Applications / Програми**.
 4. Відкрийте «Програми» та запустіть CbarDuo. macOS повідомить, що не може перевірити програму: відкрийте **Системні параметри → Приватність і безпека**, натисніть **Усе одно відкрити** поруч із CbarDuo та підтвердьте. Це утиліта рядка меню, тому зазвичай вона не з’являється в Dock.
 
 CbarDuo 1.4.10 підписано ad-hoc і не нотаризовано Apple, тому під час першого запуску потрібно один раз натиснути **Усе одно відкрити**. Або пропустіть цей крок: після копіювання CbarDuo до «Програм» виконайте в Терміналі команду нижче й відкрийте CbarDuo як зазвичай:
@@ -66,8 +66,8 @@ xattr -dr com.apple.quarantine /Applications/CbarDuo.app
 
 Системний стан обробляється локально: немає аналітики, відстеження, бекенду, телеметрії чи сторонніх мережевих запитів. CbarDuo не сканує найближчі Wi‑Fi мережі, не підключається до них і не створює пару з Bluetooth-пристроями. Деякі зовнішні аудіопристрої не підтримують програмне керування гучністю.
 
-SHA-256 офіційного DMG CbarDuo 1.4.9:
+SHA-256 офіційного DMG CbarDuo 1.4.10:
 
-`f9b172751a22ec36426f445dd7194905f99ca4fceb7058d099a10aeeedac433f`
+`386dda8eb01360762451c98975457ccd0e5758221ea17be2780d6d90c8d25e91`
 
 CbarDuo поширюється за [MIT License](LICENSE).
