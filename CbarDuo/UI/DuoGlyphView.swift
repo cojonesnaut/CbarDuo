@@ -1190,9 +1190,11 @@ private struct DuoChargingGapMask: View {
             .blendMode(.destinationOut)
 
             if numberGapVisible {
+                // Reaches well past the top of the ring. Ending at its edge, with
+                // rounded corners, leaves a sliver of the ring above the number.
                 RoundedRectangle(cornerRadius: 3 * designScale)
-                    .frame(width: 16 * designScale, height: 7 * designScale)
-                    .offset(y: -10.5 * designScale)
+                    .frame(width: 16 * designScale, height: 11 * designScale)
+                    .offset(y: -12.5 * designScale)
                     .blendMode(.destinationOut)
             }
         }
