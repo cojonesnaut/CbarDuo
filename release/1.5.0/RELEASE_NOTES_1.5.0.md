@@ -6,12 +6,13 @@ CbarDuo 1.5.0 opens sites your network blocks, gives you control of your microph
 - **Mute your microphone** from the popover, or from anywhere with a keyboard shortcut you choose (right ⌘M unless you change it; turn it on in **Settings → General**). The dots in the menu bar icon turn red while it is muted.
 - **Keep This Microphone:** when Bluetooth headphones connect, your Mac keeps using the current microphone, so the headphones play in full quality. Turn it on in the Microphone tab.
 - **New Settings window:** a glass window with a sidebar, and a live preview of the menu bar icon that stays in view.
+- **A popover to match:** the same glass cards and buttons, in your Mac's accent color. The tabs are now a glass slider: click one, or drag the highlight across.
 - **A desktop widget that fits in:** it now has the same glass as macOS's own widgets and follows the widget style you choose in System Settings. While charging is on hold, it shows a pause sign.
 
 ### Improvements
 - **Less memory:** on a MacBook Air, about 38 MB instead of 62 MB once Settings has been opened, and about 24 MB instead of 38 MB before that.
 - **The menu bar icon appears right away,** without waiting for you to answer macOS's Bluetooth question.
-- The popover uses macOS's own switches.
+- The switches in the popover are macOS's own.
 
 ### Good to know
 - **What Enable DPI does with your data:** only the sites in your list pass through CbarDuo, on your Mac, and encrypted connections stay encrypted. To find those sites, CbarDuo asks Cloudflare, or Google if Cloudflare doesn't answer. It isn't a VPN: it doesn't hide your address, and it can't get past every kind of block.
@@ -39,4 +40,4 @@ CbarDuo 1.5.0 opens sites your network blocks, gives you control of your microph
    ```
 
 Build 20 · SHA-256 of CbarDuo-1.5.0.dmg:
-`e3f1f89fc2b6e9242afb2d0af0f5c76cd2d81579cf166aee3aca246e760d699e`
+`571bbd9c114c508cfff323f03976d902bfe9c94a8e2a5ccce11440eba83547b5`
