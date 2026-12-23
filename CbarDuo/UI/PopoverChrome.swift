@@ -16,7 +16,7 @@ enum PopoverStyle {
 enum PopoverFont {
     /// Card headings ("Network", "Output") and the Battery and Bluetooth rows.
     static let title = Font.system(size: 13, weight: .semibold)
-    /// Buttons, Bluetooth devices and the battery page.
+    /// Bluetooth devices.
     static let body = Font.system(size: 13)
     /// Details beside or under a `title`.
     static let detail = Font.system(size: 11)
@@ -29,6 +29,11 @@ enum PopoverFont {
     /// The name of a switch, and what it does.
     static let toggle = Font.system(size: 12, weight: .semibold)
     static let toggleNote = Font.system(size: 10)
+    /// Headings inside a card: "Memory", "Apps using network".
+    static let subheading = Font.system(size: 10.5, weight: .semibold)
+    /// The buttons under the cards.
+    static let footer = Font.system(size: 10.5, weight: .semibold)
+    static let footerIcon = Font.system(size: 11, weight: .medium)
     /// Icons in rows.
     static let listIcon = Font.system(size: 11, weight: .regular)
     /// Disclosure chevrons and checkmarks.
@@ -125,7 +130,7 @@ struct PopoverStatusPill: View {
     }
 }
 
-/// One of the two equal-width footer buttons (Settings, Quit).
+/// The buttons under the cards: Settings and Quit, or the one that ends a page.
 struct PopoverFooterButton: View {
     let title: String
     let symbol: String
@@ -133,13 +138,15 @@ struct PopoverFooterButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Image(systemName: symbol)
+                    .font(PopoverFont.footerIcon)
                 Text(title)
+                    .font(PopoverFont.footer)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .font(PopoverFont.body)
+            .foregroundStyle(PopoverColor.secondary)
             .frame(maxWidth: .infinity)
         }
         .settingsButtonStyle()
