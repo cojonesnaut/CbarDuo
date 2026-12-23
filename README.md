@@ -66,7 +66,7 @@ The current 1.4.10 release adds macOS's VPN icon, scrolling on the volume slider
 - Adjustable menu-bar Icon Size
 - English, French, Russian, Ukrainian, Simplified Chinese, Traditional Chinese, Thai, and Turkish
 - Compact custom popover: Network and Battery open System Settings, Wi-Fi power, Volume, Audio Output selection, Settings, and Quit
-- Liquid Glass popover on macOS 26 and later, with a switch in Settings to bring back the classic pre-1.4.0 look
+- Liquid Glass popover on macOS 26 and later
 - Light and Dark Mode
 - Launch at Login
 - Native Apple Silicon (arm64) build for macOS 15+

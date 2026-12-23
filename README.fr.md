@@ -66,7 +66,7 @@ La version 1.4.10 actuelle ajoute l'icône VPN de macOS, le défilement sur les 
 - Taille d'icône de la barre de menus réglable
 - Anglais, français, russe, ukrainien, chinois simplifié, chinois traditionnel, thaï et turc
 - Fenêtre personnalisée compacte : Réseau et Batterie ouvrent les Réglages Système, alimentation Wi-Fi, volume, sélection de sortie audio, Réglages et Quitter
-- Fenêtre Liquid Glass sur macOS 26 et versions ultérieures, avec un interrupteur dans Réglages pour revenir à l'aspect classique d'avant la 1.4.0
+- Fenêtre Liquid Glass sur macOS 26 et versions ultérieures
 - Modes clair et sombre
 - Lancement à l'ouverture de session
 - Build natif Apple Silicon (arm64) pour macOS 15+
