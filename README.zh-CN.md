@@ -10,7 +10,7 @@
 - 网络
 - 音量
 
-[**下载 CbarDuo 1.4.10**](https://github.com/cojonesnaut/CbarDuo/releases/download/v1.4.10/CbarDuo-1.4.10.dmg) · [查看所有版本](https://github.com/cojonesnaut/CbarDuo/releases) · [English](README.md)
+[**下载 CbarDuo 1.5.0**](https://github.com/cojonesnaut/CbarDuo/releases/download/v1.5.0/CbarDuo-1.5.0.dmg) · [查看所有版本](https://github.com/cojonesnaut/CbarDuo/releases) · [English](README.md)
 
 CbarDuo 1.5.0（Build 20）· macOS 15 Sequoia 或更高版本 · 仅支持 Apple Silicon
 
@@ -29,9 +29,9 @@ CbarDuo 1.5.0（Build 20）· macOS 15 Sequoia 或更高版本 · 仅支持 Appl
 
 ### 第一步：下载 CbarDuo
 
-点击页面上方的“下载 CbarDuo 1.4.10”。浏览器会下载：
+点击页面上方的“下载 CbarDuo 1.5.0”。浏览器会下载：
 
-`CbarDuo-1.4.10.dmg`
+`CbarDuo-1.5.0.dmg`
 
 普通用户只需要这个 DMG 文件。不要下载：
 
@@ -42,13 +42,13 @@ CbarDuo 1.5.0（Build 20）· macOS 15 Sequoia 或更高版本 · 仅支持 Appl
 
 如果你是从 GitHub Releases 页面开始：
 
-1. 找到最新版本 **CbarDuo 1.4.10**。
+1. 找到最新版本 **CbarDuo 1.5.0**。
 2. 找到页面下方的 **Assets** 文件列表。
-3. 点击 **CbarDuo-1.4.10.dmg**。
+3. 点击 **CbarDuo-1.5.0.dmg**。
 
 ### 第二步：安装
 
-1. 双击 `CbarDuo-1.4.10.dmg`。
+1. 双击 `CbarDuo-1.5.0.dmg`。
 2. Finder 会打开一个磁盘映像窗口。
 3. 将 `CbarDuo.app` 拖到 **Applications / 应用程序** 文件夹；窗口中提供了应用程序文件夹入口。
 4. 等待复制完成。
@@ -170,9 +170,9 @@ CbarDuo 是独立项目，与 Apple Inc. 没有隶属、赞助或认可关系。
 
 ## 下载完整性
 
-官方 CbarDuo 1.4.10 DMG 的 SHA-256：
+官方 CbarDuo 1.5.0 DMG 的 SHA-256：
 
-`386dda8eb01360762451c98975457ccd0e5758221ea17be2780d6d90c8d25e91`
+`799e88ccd26870ab5507a7af03ce9e402233811aff0714ea4ab7b39d3d9984f7`
 
 普通用户不需要验证这一项。它主要用于希望确认下载文件完整性的用户。
 
