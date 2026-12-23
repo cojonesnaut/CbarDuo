@@ -8,6 +8,11 @@ struct BatteryStatus: Equatable, Sendable {
     var isAvailable: Bool
     var isLowPowerModeEnabled = false
 
+    /// On power, but macOS has paused charging before the battery is full.
+    var isChargingOnHold: Bool {
+        isAvailable && isPluggedIn && !isCharging && !isFullyCharged
+    }
+
     static let unavailable = BatteryStatus(
         percentage: nil,
         isCharging: false,

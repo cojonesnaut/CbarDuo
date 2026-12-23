@@ -1,17 +1,14 @@
 import AppKit
 import SwiftUI
 
-// Building blocks for the Settings window: a sidebar with colored icon tiles,
-// rounded setting cards, and purple-accented controls.
+// Building blocks for the Settings window: glass cards of plain rows, a sidebar
+// with a sliding lens, and capsule segments. Color says what is on or selected;
+// everything else is monochrome. The layout follows Lithe's window — see
+// THIRD_PARTY_NOTICES.md.
 
+/// The accent and switch used in the popover.
 enum SettingsStyle {
     static let accent = Color(red: 0.64, green: 0.29, blue: 0.75)
-    static let detailBackground = Color.adaptive(light: NSColor(white: 0.955, alpha: 1), dark: NSColor(white: 0.118, alpha: 1))
-    static let cardBackground = Color.adaptive(light: .white, dark: NSColor(white: 0.165, alpha: 1))
-    static let cardBorder = Color.adaptive(light: NSColor(white: 0, alpha: 0.07), dark: NSColor(white: 1, alpha: 0.05))
-    static let controlTrack = Color.adaptive(light: NSColor(white: 0, alpha: 0.06), dark: NSColor(white: 1, alpha: 0.08))
-    static let cardCornerRadius: CGFloat = 12
-    static let tileSize: CGFloat = 24
 }
 
 extension Color {
@@ -22,232 +19,246 @@ extension Color {
     }
 }
 
-/// A rounded, gradient-filled square holding a white SF Symbol, like System Settings.
-struct SettingsIconTile: View {
-    let symbol: String
-    let color: Color
-    var size: CGFloat = SettingsStyle.tileSize
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-            .fill(
-                LinearGradient(
-                    colors: [color.opacity(0.88), color],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .overlay(
-                Image(systemName: symbol)
-                    .font(.system(size: size * 0.52, weight: .semibold))
-                    .foregroundStyle(.white)
-            )
-            .frame(width: size, height: size)
-            .shadow(color: .black.opacity(0.12), radius: 0.5, y: 0.5)
-            .accessibilityHidden(true)
-    }
-}
-
-/// Section title followed by a rounded card of rows.
-struct SettingsSection<Content: View>: View {
+/// A glass card: a heading with the card's symbol, rows with hairlines between
+/// them, and an optional line of explanation.
+struct SettingsCard<Content: View>: View {
     let title: String
+    let symbol: String
     var footer: String?
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.system(size: 13, weight: .semibold))
-                .padding(.leading, 4)
-
-            VStack(spacing: 0) {
-                content
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                Image(systemName: symbol)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(Color.accentColor)
+                    .frame(width: 20)
+                Text(title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .lineLimit(1)
             }
-            .padding(.horizontal, 14)
-            .background(
-                RoundedRectangle(cornerRadius: SettingsStyle.cardCornerRadius, style: .continuous)
-                    .fill(SettingsStyle.cardBackground)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: SettingsStyle.cardCornerRadius, style: .continuous)
-                    .strokeBorder(SettingsStyle.cardBorder)
-            )
+            .padding(.top, 8)
+            .padding(.bottom, 4)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+
+            Group(subviews: content) { rows in
+                ForEach(rows) { row in
+                    row.frame(maxWidth: .infinity, alignment: .leading)
+                    if row.id != rows.last?.id { Divider() }
+                }
+            }
 
             if let footer {
                 Text(footer)
-                    .font(.caption)
+                    .font(.system(size: 11))
                     .foregroundStyle(.secondary)
-                    .padding(.horizontal, 4)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
             }
         }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .settingsGlass(RoundedRectangle(cornerRadius: SettingsGlass.cardRadius, style: .continuous))
     }
 }
 
-/// Hairline between rows inside a card, inset past the icon tile.
-struct SettingsRowDivider: View {
-    var body: some View {
-        Divider().padding(.leading, SettingsStyle.tileSize + 12)
-    }
-}
-
-/// One row in a card: icon tile, title and optional subtitle, trailing control.
-struct SettingsRow<Trailing: View>: View {
-    let symbol: String
-    let color: Color
+/// One setting: its name, an optional explanation, and its control.
+struct SettingsRow<Control: View>: View {
     let title: String
-    var subtitle: String?
-    @ViewBuilder let trailing: Trailing
+    var hint: String?
+    @ViewBuilder let control: Control
 
     var body: some View {
         HStack(spacing: 12) {
-            SettingsIconTile(symbol: symbol, color: color)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.system(size: 13))
-                if let subtitle {
-                    Text(subtitle)
+                if let hint {
+                    Text(hint)
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Spacer(minLength: 12)
-            trailing
+            Spacer(minLength: 8)
+            control
         }
-        .padding(.vertical, 10)
-        .frame(minHeight: 44)
+        .padding(.vertical, 6)
+        .frame(minHeight: 40)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(title)
     }
 }
 
-/// Row with a purple switch on the right.
 struct SettingsToggleRow: View {
-    let symbol: String
-    let color: Color
     let title: String
-    var subtitle: String?
+    var hint: String?
     @Binding var isOn: Bool
 
     var body: some View {
-        SettingsRow(symbol: symbol, color: color, title: title, subtitle: subtitle) {
+        SettingsRow(title: title, hint: hint) {
             Toggle(title, isOn: $isOn)
                 .labelsHidden()
-                .toggleStyle(SettingsSwitchStyle())
+                .toggleStyle(.switch)
         }
     }
 }
 
-/// Switch drawn with a purple track when on, independent of the system accent color.
-struct SettingsSwitchStyle: ToggleStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Button {
-            configuration.isOn.toggle()
-        } label: {
-            ZStack(alignment: configuration.isOn ? .trailing : .leading) {
-                Capsule(style: .continuous)
-                    .fill(configuration.isOn ? SettingsStyle.accent : SettingsStyle.controlTrack)
-                    .overlay(
-                        Capsule(style: .continuous)
-                            .strokeBorder(configuration.isOn ? Color.clear : SettingsStyle.cardBorder)
-                    )
-                Circle()
-                    .fill(.white)
-                    .shadow(color: .black.opacity(0.25), radius: 1, y: 0.5)
-                    .padding(2)
-            }
-            .frame(width: 36, height: 20)
-            .animation(.easeOut(duration: 0.15), value: configuration.isOn)
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityRepresentation {
-            Toggle(isOn: configuration.$isOn) { configuration.label }
-        }
-    }
-}
-
-/// Capsule segmented control with a purple selected segment.
+/// Two to four choices in a capsule, with a glass lens that slides to the one
+/// picked. Becomes a menu where the names don't fit.
 struct SettingsSegmentedControl<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [(value: Value, title: String)]
 
+    @Namespace private var lens
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
-        HStack(spacing: 2) {
-            ForEach(options.indices, id: \.self) { index in
-                let option = options[index]
-                let isSelected = option.value == selection
-                Button {
-                    selection = option.value
-                } label: {
-                    Text(option.title)
-                        .font(.system(size: 12, weight: isSelected ? .semibold : .regular))
-                        .foregroundStyle(isSelected ? Color.white : Color.primary)
-                        .padding(.horizontal, 11)
-                        .padding(.vertical, 4)
-                        .background(
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                .fill(isSelected ? SettingsStyle.accent : Color.clear)
-                        )
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
+        ViewThatFits(in: .horizontal) {
+            capsule
+            Picker("", selection: $selection) {
+                ForEach(options.indices, id: \.self) { Text(options[$0].title).tag(options[$0].value) }
             }
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .fixedSize()
         }
-        .padding(2)
-        .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(SettingsStyle.controlTrack)
-        )
-        .animation(.easeOut(duration: 0.15), value: selection)
     }
-}
 
-/// Sidebar entry: icon tile and title, filled purple when selected.
-struct SettingsSidebarItem: View {
-    let symbol: String
-    let color: Color
-    let title: String
-    let isSelected: Bool
-    let action: () -> Void
-    @State private var isHovering = false
+    private var capsule: some View {
+        HStack(spacing: 0) {
+            ForEach(options.indices, id: \.self) { segment(options[$0]) }
+        }
+        .padding(3)
+        .frame(height: 32)
+        .background(SettingsGlass.wash, in: Capsule())
+        .fixedSize()
+        // So that a label on the control names the group, not every choice in it.
+        .accessibilityElement(children: .contain)
+    }
 
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                SettingsIconTile(symbol: symbol, color: color, size: 22)
-                Text(title)
-                    .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
-                    .foregroundStyle(isSelected ? Color.white : Color.primary)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
-            .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(isSelected ? SettingsStyle.accent : (isHovering ? Color.primary.opacity(0.06) : .clear))
-            )
-            .contentShape(Rectangle())
+    private func segment(_ option: (value: Value, title: String)) -> some View {
+        let isSelected = option.value == selection
+        return Button {
+            withAnimation(reduceMotion ? nil : .settingsLens) { selection = option.value }
+        } label: {
+            Text(option.title)
+                .font(.system(size: 12, weight: isSelected ? .semibold : .regular))
+                .foregroundStyle(isSelected ? Color.primary : Color.secondary)
+                .lineLimit(1)
+                .padding(.horizontal, 12)
+                .frame(maxHeight: .infinity)
+                .background {
+                    if isSelected {
+                        Color.clear
+                            .settingsGlass(Capsule(), role: .lens)
+                            .matchedGeometryEffect(id: "lens", in: lens)
+                    }
+                }
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .onHover { isHovering = $0 }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
-/// Translucent sidebar material that picks up the desktop behind the window.
-struct SettingsSidebarMaterial: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
-        view.material = .sidebar
-        view.blendingMode = .behindWindow
-        view.state = .followsWindowActiveState
-        return view
-    }
-
-    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {}
+extension Animation {
+    /// For the lens sliding to a new choice.
+    static let settingsLens = Animation.spring(response: 0.42, dampingFraction: 0.8)
 }
 
-/// App-wide light/dark choice offered at the bottom of the sidebar.
+/// The floating glass column: the pages, and which app and version this is.
+struct SettingsSidebar: View {
+    @Binding var page: SettingsPage
+    let version: String
+
+    @Namespace private var lens
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            // The title bar draws the traffic lights here.
+            Color.clear.frame(height: 40)
+            ForEach(SettingsPage.allCases) { row($0) }
+            Spacer(minLength: 16)
+            Divider()
+            HStack(spacing: 8) {
+                Image(nsImage: NSApplication.shared.applicationIconImage)
+                    .resizable()
+                    .frame(width: 24, height: 24)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: "CbarDuo")
+                        .font(.system(size: 13, weight: .semibold))
+                    Text(version)
+                        .font(.system(size: 11).monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(.horizontal, 4)
+            .padding(.vertical, 12)
+            .accessibilityElement(children: .combine)
+        }
+        .padding(.horizontal, 8)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .settingsGlass(RoundedRectangle(cornerRadius: SettingsGlass.sidebarRadius, style: .continuous))
+    }
+
+    private func row(_ item: SettingsPage) -> some View {
+        let isSelected = page == item
+        return Button {
+            withAnimation(reduceMotion ? nil : .settingsLens) { page = item }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: item.symbol)
+                    .font(.system(size: 15))
+                    .symbolVariant(isSelected ? .fill : .none)
+                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+                    .frame(width: 20)
+                Text(item.title)
+                    .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 12)
+            .frame(height: 32)
+            .background {
+                if isSelected {
+                    Color.clear
+                        .settingsGlass(Capsule(), role: .lens)
+                        .matchedGeometryEffect(id: "lens", in: lens)
+                }
+            }
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// A page's large title and the line saying what is on it.
+struct SettingsPageHeader: View {
+    let page: SettingsPage
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(page.title)
+                .font(.system(size: 28, weight: .bold))
+                .accessibilityAddTraits(.isHeader)
+            Text(page.subtitle)
+                .font(.system(size: 13))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 4)
+    }
+}
+
+/// App-wide light/dark choice.
 enum AppAppearance: String, CaseIterable {
     case system
     case light
@@ -282,8 +293,8 @@ enum AppAppearance: String, CaseIterable {
     }
 }
 
-/// Row of bar styles or fill styles, each with a small live preview, the name,
-/// and an accent underline on the selected one.
+/// Row of bar styles or fill styles, each with a small live preview and the
+/// name, and a glass lens on the selected one.
 struct BarOptionPicker: View {
     struct Option: Identifiable {
         let id: String
@@ -295,14 +306,17 @@ struct BarOptionPicker: View {
     @Binding var selection: String
     let options: [Option]
 
+    @Namespace private var lens
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 0) {
             ForEach(options) { option in
                 let isSelected = option.id == selection
                 Button {
-                    selection = option.id
+                    withAnimation(reduceMotion ? nil : .settingsLens) { selection = option.id }
                 } label: {
-                    VStack(spacing: 5) {
+                    VStack(spacing: 2) {
                         BarPreviewGlyph(style: option.style, fill: option.fill)
                             .opacity(isSelected ? 1 : 0.5)
                         Text(option.title)
@@ -310,11 +324,17 @@ struct BarOptionPicker: View {
                             .foregroundStyle(isSelected ? Color.primary : Color.secondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
-                        Capsule()
-                            .fill(isSelected ? SettingsStyle.accent : Color.clear)
-                            .frame(width: 36, height: 2)
                     }
-                    .frame(width: 64)
+                    .padding(.vertical, 5)
+                    .padding(.horizontal, 4)
+                    .frame(width: 72)
+                    .background {
+                        if isSelected {
+                            Color.clear
+                                .settingsGlass(RoundedRectangle(cornerRadius: 11, style: .continuous), role: .lens)
+                                .matchedGeometryEffect(id: "lens", in: lens)
+                        }
+                    }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -322,6 +342,8 @@ struct BarOptionPicker: View {
                 .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
             }
         }
+        .padding(3)
+        .background(SettingsGlass.wash, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 

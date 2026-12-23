@@ -4,22 +4,20 @@ import Combine
 /// The desktop-widget look chosen in System Settings > Appearance >
 /// Icon & widget style.
 enum WidgetStyle: Equatable {
-    /// "Default": an opaque card that follows the system appearance.
-    case standard
-    /// "Dark": an opaque dark card.
-    case dark
-    /// "Light" variant of the opaque card.
-    case light
-    /// "Clear": see-through, slightly darkened (dark) or veiled white (light).
+    /// "Default", which follows the system appearance, and "Dark".
+    case regular(isDark: Bool)
     case clear(isDark: Bool)
-    /// "Tinted": see-through with the chosen tint color.
+    /// "Tinted", with the chosen color.
     case tinted(isDark: Bool, tint: NSColor)
+
+    /// White text and symbols. Only the light Default style has dark ones.
+    var contentIsLight: Bool { self != .regular(isDark: false) }
 
     /// Parses the global `AppleIconAppearanceTheme` default, for example
     /// `ClearDark`, `TintedLight` or `RegularDark`. A missing value is the
-    /// Default style. Unknown values fall back to Default.
+    /// Default style, and so is an unknown one.
     static func parse(theme: String?, tint: NSColor, systemIsDark: Bool) -> WidgetStyle {
-        guard let theme else { return .standard }
+        let theme = theme ?? ""
         let isDark: Bool
         if theme.hasSuffix("Dark") {
             isDark = true
@@ -30,8 +28,7 @@ enum WidgetStyle: Equatable {
         }
         if theme.hasPrefix("Clear") { return .clear(isDark: isDark) }
         if theme.hasPrefix("Tinted") { return .tinted(isDark: isDark, tint: tint) }
-        if theme.hasPrefix("Regular") { return isDark ? .dark : .light }
-        return .standard
+        return .regular(isDark: isDark)
     }
 }
 

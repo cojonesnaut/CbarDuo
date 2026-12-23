@@ -207,7 +207,8 @@ struct DuoStatusView: View {
             volume = statusStore.status.audio.volume.percentage.map { localized("volume %d percent", $0) } ?? localized("volume unavailable")
         }
         let battery = statusStore.status.battery.percentage.map { localized("battery %d percent", $0) } ?? localized("battery unavailable")
-        return localized("%@, %@, %@", network, volume, battery)
+        let summary = localized("%@, %@, %@", network, volume, battery)
+        return statusStore.status.audio.inputVolume.isSilent ? summary + ", " + localized("Microphone muted") : summary
     }
 
     private var metrics: DuoGlyphMetrics {

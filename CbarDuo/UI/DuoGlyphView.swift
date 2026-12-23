@@ -29,6 +29,9 @@ struct DuoGlyphView: View {
     var batteryColorCodingEnabled = false; var showBatteryPercentage = false
     /// What the bar under the ring shows; nil shows volume.
     var barValue: IndicatorBarValue?
+    /// A pause symbol in place of the bolt while macOS holds off charging.
+    /// Only the desktop widget uses it; the menu bar icon keeps the bolt.
+    var showsPauseOnHold = false
     var chargingBoltProgressOverride: CGFloat?
     var chargingTrackProgressOverride: CGFloat?
     var chargingColorMixOverride: CGFloat?
@@ -59,9 +62,11 @@ struct DuoGlyphView: View {
         chargingColorMixOverride: CGFloat? = nil,
         chargingGapProgressOverride: CGFloat? = nil,
         showBatteryPercentage: Bool = false,
-        barValue: IndicatorBarValue? = nil
+        barValue: IndicatorBarValue? = nil,
+        showsPauseOnHold: Bool = false
     ) {
         self.barValue = barValue
+        self.showsPauseOnHold = showsPauseOnHold
         self.chargingGapProgressOverride = chargingGapProgressOverride
         self.status = status
         self.presentation = presentation
@@ -154,11 +159,15 @@ struct DuoGlyphView: View {
                         .mask {
                             DuoChargingGapMask(
                                 progress: showBatteryPercentage ? 0 : (chargingGapProgressOverride ?? chargingGapProgress),
+                                symbol: chargingSymbol,
                                 size: chargingBoltSize,
                                 offset: chargingBoltOffset,
                                 dilation: metrics.ringDiameter * BatteryChargingAnimationProfile.boltGapDilationRatio,
                                 numberGapVisible: showBatteryPercentage && glyphState.ringPresentation.mode != .adaptive && status.battery.percentage != nil,
-                                designScale: filmDesignScale
+                                designScale: filmDesignScale,
+                                ringRadius: metrics.ringPathDiameter / 2,
+                                ringWidth: ringStrokeStyle.lineWidth,
+                                ringYOffset: metrics.ringYOffset
                             )
                             // The arc frame spans only the path diameter, but the centered
                             // stroke extends half a stroke width beyond it on every side.
@@ -169,6 +178,7 @@ struct DuoGlyphView: View {
                         if !showBatteryPercentage {
                             DuoChargingBolt(
                                 progress: chargingBoltProgressOverride ?? chargingBoltProgress,
+                                symbol: chargingSymbol,
                                 size: chargingBoltSize,
                                 offset: chargingBoltOffset,
                                 color: .primary,
@@ -202,7 +212,8 @@ struct DuoGlyphView: View {
                 diameter: metrics.dotDiameter,
                 ringDiameter: metrics.ringDiameter,
                 rowCenterYOffset: metrics.ringYOffset,
-                animationsEnabled: motionAllowed
+                animationsEnabled: motionAllowed,
+                isMicMuted: status.audio.inputVolume.isSilent
             )
             
             if showBatteryPercentage,
@@ -339,6 +350,12 @@ struct DuoGlyphView: View {
     }
 
     private var chargingBoltOffset: CGSize {
+        if chargingSymbol == .pause {
+            // Level with the ring's two ends, which sit lower than its top.
+            let radius = metrics.ringPathDiameter / 2
+            let angle = DuoChargingSymbol.pauseGapAngle(size: chargingBoltSize, ringRadius: radius, ringWidth: ringStrokeStyle.lineWidth)
+            return CGSize(width: 0, height: metrics.ringYOffset - cos(angle) * radius)
+        }
         let point = DuoRingGeometry.chargingBoltPoint(metrics: metrics)
         return CGSize(
             width: point.x,
@@ -392,6 +409,10 @@ struct DuoGlyphView: View {
             .delay(BatteryChargingAnimationProfile.boltGapDelay)
         }
         return .timingCurve(0.4, 0, 0.2, 1, duration: BatteryChargingAnimationProfile.boltGapExitDuration)
+    }
+
+    private var chargingSymbol: DuoChargingSymbol.Kind {
+        showsPauseOnHold && status.battery.isChargingOnHold ? .pause : .bolt
     }
 
     private var chargingPresentationTarget: CGFloat {
@@ -917,6 +938,8 @@ struct DuoDotRow: View {
     let ringDiameter: CGFloat
     let rowCenterYOffset: CGFloat
     let animationsEnabled: Bool
+    /// Red while the microphone is muted, whatever the bar shows.
+    var isMicMuted = false
     /// Fixed style/fill (previews, tests); nil follows the preferences.
     var styleOverride: IndicatorBarStyle?
     var fillOverride: IndicatorBarFill?
@@ -930,6 +953,7 @@ struct DuoDotRow: View {
         ringDiameter: CGFloat,
         rowCenterYOffset: CGFloat,
         animationsEnabled: Bool,
+        isMicMuted: Bool = false,
         styleOverride: IndicatorBarStyle? = nil,
         fillOverride: IndicatorBarFill? = nil
     ) {
@@ -938,6 +962,7 @@ struct DuoDotRow: View {
         self.ringDiameter = ringDiameter
         self.rowCenterYOffset = rowCenterYOffset
         self.animationsEnabled = animationsEnabled
+        self.isMicMuted = isMicMuted
         self.styleOverride = styleOverride
         self.fillOverride = fillOverride
     }
@@ -975,18 +1000,28 @@ struct DuoDotRow: View {
             }
         }
         .frame(width: ringDiameter, height: ringDiameter)
-        .foregroundStyle(.primary)
+        .foregroundStyle(isMicMuted ? AnyShapeStyle(Color(nsColor: .systemRed)) : AnyShapeStyle(.primary))
         .animation(animationsEnabled ? fill.animation : nil, value: value)
+        .animation(animationsEnabled ? fill.animation : nil, value: isMicMuted)
+    }
+
+    /// Empty parts are stronger in red, or a bar at zero would hardly show it.
+    private var inactiveOpacity: Double {
+        isMicMuted ? 0.65 : DuoVolumeIndicatorGeometry.inactiveOpacity
+    }
+
+    private var unknownOpacity: Double {
+        isMicMuted ? 0.65 : DuoVolumeIndicatorGeometry.unknownOpacity
     }
 
     /// Opacity of segment `index`: full when filled, faint when empty, and in
     /// between for the partly filled one with the Fade style.
     func opacity(for index: Int) -> Double {
         guard let progress = value.progress(ofSegment: index, fill: fill) else {
-            return DuoVolumeIndicatorGeometry.unknownOpacity
+            return unknownOpacity
         }
         let active = DuoVolumeIndicatorGeometry.activeOpacity
-        let inactive = DuoVolumeIndicatorGeometry.inactiveOpacity
+        let inactive = inactiveOpacity
         if fill == .grow { return inactive }
         return inactive + (active - inactive) * progress
     }
@@ -1037,7 +1072,7 @@ struct DuoDotRow: View {
         return ZStack {
             arc(from: start, to: end, cap: .butt)
                 .opacity(fill == .grow || unknown
-                         ? (unknown ? DuoVolumeIndicatorGeometry.unknownOpacity : DuoVolumeIndicatorGeometry.inactiveOpacity)
+                         ? (unknown ? unknownOpacity : inactiveOpacity)
                          : opacity(for: index))
             if fill == .grow, progress > 0 {
                 arc(from: start, to: filledEnd, cap: .butt)
@@ -1049,7 +1084,7 @@ struct DuoDotRow: View {
         let fraction = CGFloat(value.fraction(fill: fill) ?? 0)
         return ZStack {
             arc(from: 0, to: 1)
-                .opacity(unknown ? DuoVolumeIndicatorGeometry.unknownOpacity : DuoVolumeIndicatorGeometry.inactiveOpacity)
+                .opacity(unknown ? unknownOpacity : inactiveOpacity)
             if fraction > 0 {
                 arc(from: 0, to: fraction)
             }
@@ -1137,17 +1172,56 @@ enum DuoVolumeIndicatorGeometry {
     }
 }
 
+/// What sits in the gap at the top of the ring while connected to power.
+private struct DuoChargingSymbol: View {
+    enum Kind { case bolt, pause }
+
+    let kind: Kind
+    /// The bolt's font size; the pause is sized from it.
+    let size: CGFloat
+
+    /// Nearly as wide as tall, with bars as thick as the lines of the network
+    /// symbol below and round like the ring's ends. Relative to `size`.
+    private static let pauseHeight: CGFloat = 0.92
+    private static let pauseBarWidth: CGFloat = 0.30
+    private static let pauseSpacing: CGFloat = 0.25
+    /// Space between the pause symbol and the ring's ends.
+    private static let pauseClearance: CGFloat = 0.22
+
+    /// Half the angle the pause symbol opens in the ring, up to where the
+    /// ring's rounded ends begin.
+    static func pauseGapAngle(size: CGFloat, ringRadius: CGFloat, ringWidth: CGFloat) -> CGFloat {
+        let reach = size * (pauseBarWidth + pauseSpacing / 2 + pauseClearance) + ringWidth / 2
+        return asin(min(reach / max(ringRadius, 1), 1))
+    }
+
+    var body: some View {
+        switch kind {
+        case .bolt:
+            Image(systemName: "bolt.fill")
+                .font(.system(size: size, weight: .bold))
+                .symbolRenderingMode(.monochrome)
+        case .pause:
+            HStack(spacing: size * Self.pauseSpacing) {
+                ForEach(0..<2, id: \.self) { _ in
+                    Capsule()
+                        .frame(width: size * Self.pauseBarWidth, height: size * Self.pauseHeight)
+                }
+            }
+        }
+    }
+}
+
 private struct DuoChargingBolt: View {
     let progress: CGFloat
+    let symbol: DuoChargingSymbol.Kind
     let size: CGFloat
     let offset: CGSize
     let color: Color
     let opacity: Double
 
     var body: some View {
-        Image(systemName: "bolt.fill")
-            .font(.system(size: size, weight: .bold))
-            .symbolRenderingMode(.monochrome)
+        DuoChargingSymbol(kind: symbol, size: size)
             .foregroundStyle(color)
             .offset(offset)
             .opacity(opacity * Double(progress))
@@ -1159,35 +1233,73 @@ private struct DuoChargingBolt: View {
 }
 
 
-/// Knocks the ring out around the charging bolt: the bolt silhouette grown by `dilation`,
-/// built from copies of the bolt shifted around a circle so it matches the symbol exactly.
+/// The slice of the glyph above the ring's center, `halfAngle` to each side.
+private struct DuoRingWedge: Shape {
+    let halfAngle: CGFloat
+    let centerYOffset: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let center = CGPoint(x: rect.midX, y: rect.midY + centerYOffset)
+        let reach = rect.width + rect.height
+        var path = Path()
+        path.move(to: center)
+        path.addLine(to: CGPoint(x: center.x - sin(halfAngle) * reach, y: center.y - cos(halfAngle) * reach))
+        path.addLine(to: CGPoint(x: center.x + sin(halfAngle) * reach, y: center.y - cos(halfAngle) * reach))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Knocks the ring out around the charging symbol. For the bolt that is its silhouette
+/// grown by `dilation`, built from copies of it shifted around a circle so it matches the
+/// symbol exactly.
 private struct DuoChargingGapMask: View {
     let progress: CGFloat
+    let symbol: DuoChargingSymbol.Kind
     let size: CGFloat
     let offset: CGSize
     let dilation: CGFloat
     var numberGapVisible: Bool = false
     var designScale: CGFloat = 1
-
+    var ringRadius: CGFloat = 0
+    var ringWidth: CGFloat = 0
+    var ringYOffset: CGFloat = 0
 
     private static let sampleCount = 16
 
     var body: some View {
         ZStack {
             Color.white
-            ZStack {
-                ForEach(0..<Self.sampleCount, id: \.self) { index in
-                    let angle = Double(index) / Double(Self.sampleCount) * 2 * Double.pi
+            switch symbol {
+            case .bolt:
+                ZStack {
+                    ForEach(0..<Self.sampleCount, id: \.self) { index in
+                        let angle = Double(index) / Double(Self.sampleCount) * 2 * Double.pi
+                        bolt
+                            .offset(
+                                x: CGFloat(cos(angle)) * dilation,
+                                y: CGFloat(sin(angle)) * dilation
+                            )
+                    }
                     bolt
+                }
+                .opacity(Double(progress))
+                .blendMode(.destinationOut)
+            case .pause:
+                // Cut straight across the ring, with both ends as round as its own.
+                DuoRingWedge(halfAngle: pauseGapAngle, centerYOffset: ringYOffset)
+                    .opacity(Double(progress))
+                    .blendMode(.destinationOut)
+                ForEach([-1.0, 1.0], id: \.self) { side in
+                    Circle()
+                        .fill(.white)
+                        .frame(width: ringWidth, height: ringWidth)
                         .offset(
-                            x: CGFloat(cos(angle)) * dilation,
-                            y: CGFloat(sin(angle)) * dilation
+                            x: sin(pauseGapAngle) * ringRadius * side,
+                            y: ringYOffset - cos(pauseGapAngle) * ringRadius
                         )
                 }
-                bolt
             }
-            .opacity(Double(progress))
-            .blendMode(.destinationOut)
 
             if numberGapVisible {
                 // Reaches well past the top of the ring. Ending at its edge, with
@@ -1201,10 +1313,12 @@ private struct DuoChargingGapMask: View {
         .compositingGroup()
     }
 
+    private var pauseGapAngle: CGFloat {
+        DuoChargingSymbol.pauseGapAngle(size: size, ringRadius: ringRadius, ringWidth: ringWidth)
+    }
+
     private var bolt: some View {
-        Image(systemName: "bolt.fill")
-            .font(.system(size: size, weight: .bold))
-            .symbolRenderingMode(.monochrome)
+        DuoChargingSymbol(kind: .bolt, size: size)
             .offset(offset)
     }
 }
