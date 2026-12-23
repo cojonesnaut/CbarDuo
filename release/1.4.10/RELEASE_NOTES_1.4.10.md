@@ -31,4 +31,4 @@ CbarDuo 1.4.10 shows macOS's own VPN icon while a VPN is connected, and makes th
    ```
 
 Build 19 · SHA-256 of CbarDuo-1.4.10.dmg:
-`336f089e98039f036a6e8a974469f3186a9da849a8726d142fd12c22c0d0351f`
+`c2ee4b04cdc94084ee9bcf65f7c07dea7afe7938a45c11e5d7c37531d2b7441c`
