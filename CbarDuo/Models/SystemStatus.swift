@@ -32,6 +32,7 @@ struct NetworkStatus: Equatable, Sendable {
     var isWiFiPoweredOn: Bool?
     var ssid: String?
     var rssi: Int?
+    var isVPNActive = false
 
     static let unavailable = NetworkStatus(
         isAvailable: false,
@@ -216,6 +217,19 @@ struct AudioDeviceStatus: Equatable, Sendable, Identifiable {
         return .headphones
     }
 
+    /// Symbol for the AirPods model, nil for anything else. Unlike
+    /// `temporaryConnectionGlyph` it also covers their microphone, which has
+    /// no output terminal type.
+    var airPodsSymbol: String? {
+        guard transport.isBluetooth else { return nil }
+        // Known by model even when renamed.
+        if normalizedModelUID == "2027 4c" { return "airpodspro" }
+        guard normalizedName.contains("airpods") else { return nil }
+        if normalizedName.contains("airpods max") { return "airpodsmax" }
+        if normalizedName.contains("airpods pro") { return "airpodspro" }
+        return "airpods"
+    }
+
     private var normalizedName: String {
         name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
     }
@@ -243,6 +257,17 @@ struct AudioStatus: Equatable, Sendable {
     var availableInputs: [AudioDeviceStatus] = []
     /// Level of the default input device (microphone).
     var inputVolume: OutputVolumeStatus = .unavailable
+    /// The default output is a Bluetooth headset playing in call quality
+    /// because its microphone is in use.
+    var outputIsInCallMode = false
+
+    /// Bluetooth can't carry full-quality sound and a microphone together, so
+    /// the headset drops to one low-rate channel. Core Audio doesn't name the
+    /// mode, but the stream format gives it away: 8–32 kHz mono. A mono speaker
+    /// playing music runs at 44.1 kHz or more.
+    static func isCallMode(transport: AudioDeviceTransport, outputChannels: Int, sampleRate: Double) -> Bool {
+        transport.isBluetooth && outputChannels == 1 && sampleRate > 0 && sampleRate < 44_100
+    }
 
     static let unavailable = AudioStatus(
         isAvailable: false,

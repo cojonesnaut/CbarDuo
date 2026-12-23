@@ -106,6 +106,15 @@ final class DuoGlyphStateTests: XCTestCase {
         XCTAssertEqual(DuoGlyphState(status: makeStatus(network: otherNetwork())).centerState, .other)
     }
 
+    func testVPNIconReplacesTheNetworkIconOnlyWhileConnected() {
+        for var network in [wifi(rssi: -42), ethernet(), otherNetwork()] {
+            network.isVPNActive = true
+            XCTAssertEqual(DuoGlyphState(status: makeStatus(network: network)).centerState, .vpn)
+            network.isConnected = false
+            XCTAssertEqual(DuoGlyphState(status: makeStatus(network: network)).centerState, .offline)
+        }
+    }
+
     func testNativeWiFiBandsKeepTheCompleteStructureVisible() {
         XCTAssertEqual(DuoWiFiVisualStyle.opacity(for: .core, level: .strong), 1)
         XCTAssertEqual(DuoWiFiVisualStyle.opacity(for: .middle, level: .strong), 1)

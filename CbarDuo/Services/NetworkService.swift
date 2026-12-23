@@ -13,6 +13,7 @@ final class NetworkService: NSObject, @preconcurrency CLLocationManagerDelegate 
     private let wifiPowerCoordinator: WiFiPowerControlCoordinator
     private let locationManager = CLLocationManager()
     private let pathMonitor = NWPathMonitor()
+    private let vpnMonitor = VPNMonitor()
     private let monitorQueue = DispatchQueue(label: "com.cojonesnaut.cbarduo.network-monitor", qos: .utility)
     private var latestPath: NWPath?
     private var detailRefreshTimer: Timer?
@@ -43,6 +44,8 @@ final class NetworkService: NSObject, @preconcurrency CLLocationManagerDelegate 
             }
         }
         pathMonitor.start(queue: monitorQueue)
+        vpnMonitor.onChange = { [weak self] in self?.refresh(reason: .pathChange) }
+        vpnMonitor.start()
 
         applicationActivationObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification,
@@ -123,7 +126,8 @@ final class NetworkService: NSObject, @preconcurrency CLLocationManagerDelegate 
             interfaceName: activeInterface?.name,
             isWiFiPoweredOn: wifiPoweredOn,
             ssid: ssid,
-            rssi: rssi
+            rssi: rssi,
+            isVPNActive: isConnected && vpnMonitor.isActive(routedInterface: activeInterface?.name)
         )
         publish(status)
 

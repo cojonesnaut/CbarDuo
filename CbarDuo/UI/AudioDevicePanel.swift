@@ -106,7 +106,7 @@ struct AudioDevicePanel<Slider: View>: View {
     }
 }
 
-/// Icon for a device by how it connects, like Fader: laptop for built-in,
+/// Icon for a device by how it connects, like Fader: this Mac for built-in,
 /// plug for USB, waveform for virtual devices, display, headphones, etc.
 struct AudioDeviceIcon: View {
     let device: AudioDeviceStatus
@@ -118,15 +118,19 @@ struct AudioDeviceIcon: View {
             .accessibilityHidden(true)
     }
 
-    private var symbol: String {
+    private var symbol: String { Self.symbol(for: device, isInput: isInput) }
+
+    static func symbol(for device: AudioDeviceStatus, isInput: Bool, mac: String = MacModel.symbol) -> String {
         switch device.transport {
-        case .builtIn: return "laptopcomputer"
+        case .builtIn:
+            // Wired headphones are a built-in device of their own.
+            return device.terminalType == .headphones && !isInput ? "headphones" : mac
         case .usb: return isInput ? "mic" : "cable.connector"
         case .virtual: return "waveform"
         case .hdmi, .displayPort: return "display"
         case .airPlay: return "airplayaudio"
         case .bluetooth, .bluetoothLE:
-            if device.category == .airPods { return "airpodspro" }
+            if let airPods = device.airPodsSymbol { return airPods }
             if device.category == .headphones || isInput { return "headphones" }
             return "hifispeaker"
         case .other: return isInput ? "mic" : "speaker.wave.2"
@@ -135,7 +139,8 @@ struct AudioDeviceIcon: View {
 }
 
 /// Thick Fader / Control Center style level slider: a white fill with the
-/// device glyph inside and a round knob at its end.
+/// device glyph inside and a round knob at its end. Scrolling over it adjusts
+/// the level too.
 struct FaderSlider: View {
     let level: Double
     var isMuted = false
@@ -145,8 +150,11 @@ struct FaderSlider: View {
     /// Clicking the glyph (for example to mute); nil makes it part of the track.
     var onIconTap: (() -> Void)?
 
+    @Environment(\.isEnabled) private var isEnabled
     @State private var isDragging = false
-    /// The finger's value while dragging. The slider shows this rather than
+    /// Set while scrolling; ends the interaction shortly after the last event.
+    @State private var scrollEnd: Task<Void, Never>?
+    /// The finger's value while dragging or scrolling. The slider shows this rather than
     /// the level read back from the device, so it tracks the pointer 1:1 even
     /// when the device reports slightly different (stepped) values.
     @State private var dragLevel: Double?
@@ -177,12 +185,13 @@ struct FaderSlider: View {
             .compositingGroup()
             // Direct drags stay 1:1; changes from elsewhere (volume keys,
             // Control Center) glide in.
-            .animation(isDragging ? nil : .easeOut(duration: 0.12), value: level)
+            .animation(isDragging || scrollEnd != nil ? nil : .easeOut(duration: 0.12), value: level)
             .contentShape(Capsule())
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
                         if !isDragging {
+                            endScroll()
                             isDragging = true
                             onEditingChanged(true)
                         }
@@ -200,6 +209,8 @@ struct FaderSlider: View {
             )
         }
         .frame(height: height)
+        .background(SliderScrollReader(onScroll: isEnabled ? scroll : nil))
+        .onDisappear(perform: endScroll)
         .overlay(alignment: .leading) {
             if let onIconTap {
                 Button(action: onIconTap) {
@@ -218,5 +229,29 @@ struct FaderSlider: View {
             @unknown default: break
             }
         }
+    }
+
+    /// A scroll counts as one interaction, like a drag, so the volume sound
+    /// plays once at the end.
+    private func scroll(by delta: Double) {
+        guard !isDragging else { return }
+        if scrollEnd == nil { onEditingChanged(true) }
+        let current = dragLevel ?? level
+        let newLevel = min(max(current + delta, 0), 1)
+        dragLevel = newLevel
+        if newLevel != current { onChange(newLevel) }
+        scrollEnd?.cancel()
+        scrollEnd = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(300))
+            if !Task.isCancelled { endScroll() }
+        }
+    }
+
+    private func endScroll() {
+        guard let scrollEnd else { return }
+        scrollEnd.cancel()
+        self.scrollEnd = nil
+        dragLevel = nil
+        onEditingChanged(false)
     }
 }

@@ -28,7 +28,8 @@ final class AudioProcessMonitor: ObservableObject {
 
     /// Mixer lists (Volume and Mic tabs) currently on screen.
     private var visibleViews = 0
-    /// Apps whose playing state matters while no list is visible.
+    /// Apps with a custom volume. Their playing state matters while no list is
+    /// visible, and they stay listed while silent (see `isListed`).
     private var trackedBundleIDs: Set<String> = []
 
     /// A process object's PID never changes, nor does a PID's owner while it lives.
@@ -66,6 +67,14 @@ final class AudioProcessMonitor: ObservableObject {
 
     nonisolated static func needsPolling(visibleViews: Int, trackedApps: Int) -> Bool {
         visibleViews > 0 || trackedApps > 0
+    }
+
+    /// Regular apps are always listed; agents and helpers only while they play
+    /// or record, or while they have a custom volume. Dropping a silent
+    /// adjusted agent would release its tap, so its next sound would play at
+    /// full volume until the following poll, and its row would be gone.
+    nonisolated static func isListed(isRegular: Bool, isPlaying: Bool, isRecording: Bool, isAdjusted: Bool) -> Bool {
+        isRegular || isPlaying || isRecording || isAdjusted
     }
 
     private var readsEveryProcess: Bool { visibleViews > 0 }
@@ -165,12 +174,16 @@ final class AudioProcessMonitor: ObservableObject {
         ownerByPID = ownerByPID.filter { livePIDs.contains($0.key) }
 
         var nextApps = groups.compactMap { pid, group -> AudioApp? in
-            // Regular apps always; agents and helpers only while they play or record.
-            guard group.app.activationPolicy == .regular || group.playing || group.recording
-            else { return nil }
+            let bundleID = group.app.bundleIdentifier ?? ""
+            guard Self.isListed(
+                isRegular: group.app.activationPolicy == .regular,
+                isPlaying: group.playing,
+                isRecording: group.recording,
+                isAdjusted: trackedBundleIDs.contains(bundleID)
+            ) else { return nil }
             return AudioApp(
                 id: pid,
-                bundleID: group.app.bundleIdentifier ?? "",
+                bundleID: bundleID,
                 name: group.app.localizedName ?? group.app.bundleIdentifier ?? "pid \(pid)",
                 objectIDs: group.objects.sorted(),
                 isPlaying: group.playing,

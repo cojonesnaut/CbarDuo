@@ -240,3 +240,4 @@
 "No apps using the GPU" = "Aucune app n’utilise le GPU";
 "Adaptive Ring When Charged" = "Anneau adaptatif une fois chargé";
 "Once fully charged on power, show system activity instead of the battery." = "Une fois la batterie pleine sur secteur, afficher l’activité du système au lieu de la batterie.";
+"Reduced sound quality while this headset’s microphone is in use. Using another microphone restores it." = "Qualité sonore réduite tant que le micro de ce casque est utilisé. Utiliser un autre micro la rétablit.";

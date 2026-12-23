@@ -190,7 +190,7 @@ struct DuoStatusView: View {
     }
 
     private var accessibilitySummary: String {
-        let network: String
+        var network: String
         switch statusStore.status.network.transport {
         case .ethernet:
             network = statusStore.status.network.isConnected ? localized("Ethernet connected") : localized("Ethernet disconnected")
@@ -199,6 +199,7 @@ struct DuoStatusView: View {
         case .other, .none:
             network = statusStore.status.network.isConnected ? localized("Network connected") : localized("Network disconnected")
         }
+        if statusStore.status.network.isVPNActive { network = "VPN, " + network }
         let volume: String
         if statusStore.status.audio.volume.isMuted {
             volume = localized("volume muted")

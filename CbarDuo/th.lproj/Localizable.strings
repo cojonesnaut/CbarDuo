@@ -245,3 +245,4 @@
 "No apps using the GPU" = "ไม่มีแอปที่ใช้ GPU";
 "Adaptive Ring When Charged" = "วงแหวนปรับอัตโนมัติเมื่อชาร์จเต็ม";
 "Once fully charged on power, show system activity instead of the battery." = "เมื่อชาร์จเต็มขณะเสียบปลั๊ก ให้แสดงการทำงานของระบบแทนแบตเตอรี่";
+"Reduced sound quality while this headset’s microphone is in use. Using another microphone restores it." = "คุณภาพเสียงลดลงขณะที่ไมโครโฟนของหูฟังนี้ถูกใช้งาน ใช้ไมโครโฟนอื่นเพื่อให้กลับมาเป็นปกติ";

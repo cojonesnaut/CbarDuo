@@ -48,6 +48,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         self.instanceLock = instanceLock
 
+        // A menu-bar app with no open window is among the first that macOS
+        // quits to free disk space, and the icon then stays gone until the
+        // next login. This makes that less likely; it is not a guarantee.
+        ProcessInfo.processInfo.disableSuddenTermination()
+        ProcessInfo.processInfo.disableAutomaticTermination("CbarDuo stays in the menu bar")
+
         applyDockPolicy()
         AppAppearance.applyCurrent()
         dockPreferenceObserver = NotificationCenter.default.addObserver(
