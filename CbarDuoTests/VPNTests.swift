@@ -88,10 +88,19 @@ final class VPNTests: XCTestCase {
             for y in 0..<bitmap.pixelsHigh where (middle - band...middle + band).contains(where: { hasInk($0, y) }) {
                 if let last = runs.last, last.upperBound == y - 1 { runs[runs.count - 1] = last.lowerBound...y } else { runs.append(y...y) }
             }
-            // A sliver of the ring can show above the number.
-            XCTAssertGreaterThanOrEqual(runs.count, 3, "number, icon and dots are separate at \(scale)")
-            guard runs.count >= 3 else { continue }
-            runs = Array(runs.suffix(3))
+            // The first run is the number itself, not a sliver of the ring above it.
+            XCTAssertGreaterThan(Double(try XCTUnwrap(runs.first).count) / unit, 3, "nothing above the number at \(scale)")
+            // The globe's own grid lines can split it; join runs that nearly touch.
+            runs = runs.reduce(into: []) { joined, run in
+                if joined.count > 1, let last = joined.last, Double(run.lowerBound - last.upperBound) / unit < 0.5 {
+                    joined[joined.count - 1] = last.lowerBound...run.upperBound
+                } else {
+                    joined.append(run)
+                }
+            }
+            let positions = runs.map { String(format: "%.2f–%.2f", Double($0.lowerBound) / unit - 16, Double($0.upperBound + 1) / unit - 16) }
+            XCTAssertEqual(runs.count, 3, "only number, icon and dots at \(scale), found \(positions)")
+            guard runs.count == 3 else { continue }
             XCTAssertGreaterThan(Double(runs[1].lowerBound - runs[0].upperBound) / unit, 1.5, "gap to the number at \(scale)")
             XCTAssertGreaterThan(Double(runs[2].lowerBound - runs[1].upperBound) / unit, 1.5, "gap to the dots at \(scale)")
 
@@ -106,6 +115,7 @@ final class VPNTests: XCTestCase {
     func testRenderVPNGlyph() throws {
         func row(_ scheme: ColorScheme) -> some View {
             HStack(spacing: 12) {
+                self.glyph(vpn: true, percentage: true, scale: 1.2).scaleEffect(5).frame(width: 160, height: 160)
                 ForEach([1, 5] as [CGFloat], id: \.self) { zoom in
                     ForEach([true, false], id: \.self) { percentage in
                         ForEach([false, true], id: \.self) { vpn in

@@ -27,8 +27,8 @@ struct DuoVPNGlyph: View {
         // Taller than the other network icons, so it is drawn smaller to stay
         // clear of the battery percentage, and lower so that the globe, not the
         // globe and its line together, sits in the middle of the ring.
-        .font(.system(size: size * 0.66, weight: .medium))
+        .font(.system(size: size * 0.79, weight: .medium))
         .symbolRenderingMode(.monochrome)
-        .offset(y: size * 0.115)
+        .offset(y: size * 0.16)
     }
 }
