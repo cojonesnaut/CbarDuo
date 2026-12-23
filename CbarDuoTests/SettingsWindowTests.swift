@@ -58,6 +58,21 @@ final class SettingsWindowTests: XCTestCase {
         XCTAssertEqual(window.effectiveAppearance.name, .aqua)
     }
 
+    /// macOS can hold on to the view of a closed window; nothing may stay in it.
+    func testClosedWindowKeepsNothingInMemory() throws {
+        func everything(in view: NSView) -> [NSView] { view.subviews.flatMap { [$0] + everything(in: $0) } }
+        for page in SettingsPage.allCases {
+            let window = SettingsPresenter.makeWindow(initialPage: page)
+            let content = try XCTUnwrap(window.contentView)
+            content.layoutSubtreeIfNeeded()
+            let settings = try XCTUnwrap(everything(in: content).first { $0 is any SettingsContents })
+            XCTAssertFalse(settings.subviews.isEmpty, page.rawValue)
+            window.close()
+            window.contentView = nil
+            XCTAssertTrue(settings.subviews.isEmpty, page.rawValue)
+        }
+    }
+
     func testPolicyLeavesOtherWindowsOpaque() {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 200), styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false

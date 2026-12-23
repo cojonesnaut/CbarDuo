@@ -114,18 +114,27 @@ struct SettingsSegmentedControl<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [(value: Value, title: String)]
 
+    /// Set once the names didn't fit. A menu that is only there in case would
+    /// take its memory in every language.
+    @State private var needsMenu = false
     @Namespace private var lens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
             capsule
-            Picker("", selection: $selection) {
-                ForEach(options.indices, id: \.self) { Text(options[$0].title).tag(options[$0].value) }
+            if needsMenu {
+                Picker("", selection: $selection) {
+                    ForEach(options.indices, id: \.self) { Text(options[$0].title).tag(options[$0].value) }
+                }
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .fixedSize()
+            } else {
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .onAppear { needsMenu = true }
             }
-            .labelsHidden()
-            .pickerStyle(.menu)
-            .fixedSize()
         }
     }
 
