@@ -714,7 +714,7 @@ private struct CallModeNotice: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .font(PopoverFont.detail)
+        .font(PopoverFont.note)
         .accessibilityElement(children: .combine)
     }
 }

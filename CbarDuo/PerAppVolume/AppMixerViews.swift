@@ -58,7 +58,7 @@ struct RecordingAppsSection: View {
                             .resizable()
                             .frame(width: 18, height: 18)
                         Text(app.name)
-                            .font(PopoverFont.body.weight(.medium))
+                            .font(PopoverFont.row.weight(.medium))
                             .lineLimit(1)
                         Spacer()
                         Image(systemName: "mic.fill")
@@ -92,12 +92,12 @@ private struct AppMixerRow: View {
                     .resizable()
                     .frame(width: 18, height: 18)
                 Text(app.name)
-                    .font(PopoverFont.body.weight(.medium))
+                    .font(PopoverFont.row.weight(.medium))
                     .lineLimit(1)
                 Spacer(minLength: 6)
                 if routes.isEmpty {
                     Text(entry.isMuted ? localized("Muted") : localized("%d%%", Int((entry.volume * 100).rounded())))
-                        .font(PopoverFont.detail)
+                        .font(PopoverFont.note)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                 }
@@ -164,7 +164,7 @@ private struct AppMixerRow: View {
                         Image(systemName: "arrow.turn.down.right")
                             .font(PopoverFont.accessory)
                         Text(engine.routeDeviceName(forUID: uid) ?? localized("Unavailable"))
-                            .font(PopoverFont.body.weight(.medium))
+                            .font(PopoverFont.row.weight(.medium))
                             .lineLimit(1)
                             .truncationMode(.tail)
                         Spacer()
@@ -227,7 +227,7 @@ private struct MixerEmptyState: View {
             Image(systemName: symbol)
                 .font(.system(size: 18))
             Text(text)
-                .font(PopoverFont.body)
+                .font(PopoverFont.row)
         }
         .foregroundStyle(.tertiary)
         .frame(maxWidth: .infinity)
@@ -241,10 +241,10 @@ private struct AudioCapturePermissionBanner: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(localized("Allow CbarDuo to adjust app volumes"), systemImage: "exclamationmark.triangle.fill")
-                .font(PopoverFont.body.weight(.semibold))
+                .font(PopoverFont.row.weight(.semibold))
                 .foregroundStyle(.orange)
             Text(localized("macOS needs your permission for CbarDuo to process app audio. Audio never leaves your Mac."))
-                .font(PopoverFont.detail)
+                .font(PopoverFont.note)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button(localized("Open Privacy Settings")) {
@@ -252,7 +252,7 @@ private struct AudioCapturePermissionBanner: View {
                     NSWorkspace.shared.open(url)
                 }
             }
-            .font(PopoverFont.body)
+            .font(PopoverFont.row)
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)

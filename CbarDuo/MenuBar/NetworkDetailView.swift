@@ -57,7 +57,7 @@ struct NetworkDetailView: View {
 
             Button(action: onOpenNetworkSettings) {
                 Text(localized("Network Settings…"))
-                    .font(PopoverFont.body)
+                    .font(PopoverFont.row)
                     .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
                     .contentShape(Rectangle())
             }
@@ -79,10 +79,10 @@ struct NetworkDetailView: View {
                 .fill(color)
                 .frame(width: 8, height: 8)
             Text(title)
-                .font(PopoverFont.body)
+                .font(PopoverFont.row)
             Spacer(minLength: 8)
             Text(NetworkRateFormatter.rate(value))
-                .font(PopoverFont.body)
+                .font(PopoverFont.value)
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
         }
@@ -93,10 +93,10 @@ struct NetworkDetailView: View {
     private func infoRow(_ title: String, _ value: String) -> some View {
         HStack(spacing: 8) {
             Text(title)
-                .font(PopoverFont.body)
+                .font(PopoverFont.row)
             Spacer(minLength: 8)
             Text(value)
-                .font(PopoverFont.body)
+                .font(PopoverFont.value)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.middle)

@@ -11,16 +11,23 @@ enum PopoverStyle {
     static let spacing: CGFloat = 12
 }
 
-/// Type scale for the popover, the same as in Settings.
+/// Type scale for the popover. Headings are as large as in Settings; the rows
+/// under them are the same size on every tab, like System's and Battery's.
 enum PopoverFont {
-    /// Row and card titles ("Network", "Output", the current device).
+    /// Card headings ("Network", "Output") and the Battery and Bluetooth rows.
     static let title = Font.system(size: 13, weight: .semibold)
-    /// List rows (devices, Nearby Networks).
+    /// Buttons, Bluetooth devices and the battery page.
     static let body = Font.system(size: 13)
-    /// Details, values and notes under or beside a title.
+    /// Details beside or under a `title`.
     static let detail = Font.system(size: 11)
-    /// Icons in list rows.
-    static let listIcon = Font.system(size: 13, weight: .regular)
+    /// Rows in a card: a device, "Download", "Enable DPI".
+    static let row = Font.system(size: 11)
+    /// Values at the end of a row.
+    static let value = Font.system(size: 11, weight: .medium)
+    /// Explanations under a row.
+    static let note = Font.system(size: 10.5)
+    /// Icons in rows.
+    static let listIcon = Font.system(size: 11, weight: .regular)
     /// Disclosure chevrons and checkmarks.
     static let accessory = Font.system(size: 9, weight: .semibold)
 }
@@ -61,7 +68,7 @@ struct PopoverCard<Content: View>: View {
                     Spacer(minLength: 8)
                     if let value {
                         Text(value)
-                            .font(PopoverFont.body)
+                            .font(PopoverFont.value)
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                     }

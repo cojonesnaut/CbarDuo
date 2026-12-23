@@ -37,7 +37,7 @@ struct MicLevelRow: View {
                     .accessibilityLabel(muteTitle)
                 }
                 Text(microphone.isSilent ? localized("Microphone muted") : localized("Controlled by device"))
-                    .font(PopoverFont.detail)
+                    .font(PopoverFont.note)
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
@@ -63,9 +63,9 @@ struct KeepMicrophoneRow: View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(localized("Keep This Microphone"))
-                    .font(PopoverFont.body)
+                    .font(PopoverFont.row)
                 Text(localized("When Bluetooth headphones connect, keep using this microphone so they play in full quality."))
-                    .font(PopoverFont.detail)
+                    .font(PopoverFont.note)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

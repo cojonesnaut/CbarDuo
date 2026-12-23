@@ -25,7 +25,7 @@ struct AudioDevicePanel<Slider: View>: View {
                             .foregroundStyle(Color.accentColor)
                             .frame(width: 20)
                         Text(current.name)
-                            .font(PopoverFont.body.weight(.semibold))
+                            .font(PopoverFont.row.weight(.semibold))
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
                             .truncationMode(.tail)
@@ -38,7 +38,7 @@ struct AudioDevicePanel<Slider: View>: View {
                     .accessibilityAddTraits(.isSelected)
                 } else {
                     Text(emptyText)
-                        .font(PopoverFont.detail)
+                        .font(PopoverFont.note)
                         .foregroundStyle(.secondary)
                 }
 
@@ -57,7 +57,7 @@ struct AudioDevicePanel<Slider: View>: View {
                                 .foregroundStyle(.secondary)
                                 .frame(width: 20)
                             Text(device.name)
-                                .font(PopoverFont.body)
+                                .font(PopoverFont.row)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.85)
                                 .truncationMode(.tail)
@@ -71,7 +71,7 @@ struct AudioDevicePanel<Slider: View>: View {
 
                 if switchFailed {
                     Text(failureText)
-                        .font(PopoverFont.detail)
+                        .font(PopoverFont.note)
                         .foregroundStyle(.secondary)
                         .padding(.vertical, 4)
                 }
@@ -82,7 +82,7 @@ struct AudioDevicePanel<Slider: View>: View {
                             .font(PopoverFont.listIcon)
                             .frame(width: 20)
                         Text(localized("Sound Settings…"))
-                            .font(PopoverFont.body)
+                            .font(PopoverFont.row)
                         Spacer(minLength: 0)
                     }
                     .foregroundStyle(.secondary)
