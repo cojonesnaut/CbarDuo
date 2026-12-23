@@ -4,6 +4,25 @@
         <title>CbarDuo</title>
         <link>https://github.com/cojonesnaut/CbarDuo/releases</link>
         <item>
+            <title>1.4.10</title>
+            <pubDate>Wed, 23 Dec 2026 09:54:36 +0000</pubDate>
+            <sparkle:version>19</sparkle:version>
+            <sparkle:shortVersionString>1.4.10</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:fullReleaseNotesLink>https://github.com/cojonesnaut/CbarDuo/releases/tag/v1.4.10</sparkle:fullReleaseNotesLink>
+            <description><![CDATA[
+                <h2>CbarDuo 1.4.10</h2>
+                <ul>
+                    <li>macOS's own VPN icon while a VPN is connected</li>
+                    <li>Scroll over any volume or microphone slider to change it</li>
+                    <li>The Volume tab explains when Bluetooth headphones sound worse because their microphone is in use</li>
+                    <li>Muted or turned-down background apps no longer play at full volume when they start a sound</li>
+                    <li>Alert sounds follow the output you pick, and devices show the right icons</li>
+                </ul>
+            ]]></description>
+            <enclosure url="https://github.com/cojonesnaut/CbarDuo/releases/download/v1.4.10/CbarDuo-1.4.10.dmg" length="3216894" type="application/octet-stream" sparkle:edSignature="aTErz13mBSWxoA4H5iLtOKyfVyxLVjP5xBC3V/9x6/MQzMj9Bceavf9ScLCt4/O80G6TPGDTFkeWCyhOAhulDg=="/>
+        </item>
+        <item>
             <title>1.4.9</title>
             <pubDate>Sat, 28 Nov 2026 23:03:30 +0000</pubDate>
             <sparkle:version>18</sparkle:version>
