@@ -9,7 +9,7 @@ CbarDuo 1.5.0 opens sites your network blocks, gives you control of your microph
 - **A desktop widget that fits in:** it now has the same glass as macOS's own widgets and follows the widget style you choose in System Settings. While charging is on hold, it shows a pause sign.
 
 ### Improvements
-- **Less memory:** on a MacBook Air, about 39 MB instead of 62 MB once Settings has been opened, and about 25 MB instead of 38 MB before that.
+- **Less memory:** on a MacBook Air, about 38 MB instead of 62 MB once Settings has been opened, and about 24 MB instead of 38 MB before that.
 - **The menu bar icon appears right away,** without waiting for you to answer macOS's Bluetooth question.
 - The popover uses macOS's own switches.
 
@@ -39,4 +39,4 @@ CbarDuo 1.5.0 opens sites your network blocks, gives you control of your microph
    ```
 
 Build 20 · SHA-256 of CbarDuo-1.5.0.dmg:
-`9c9cd5773f3d0a9f7f298e593158921a4f0bcc7b03b29c4a36a4e876720800a8`
+`e3f1f89fc2b6e9242afb2d0af0f5c76cd2d81579cf166aee3aca246e760d699e`
