@@ -8,6 +8,7 @@ struct NetworkDetailView: View {
     let onOpenNetworkSettings: () -> Void
 
     @ObservedObject private var traffic = NetworkTrafficMonitor.shared
+    @ObservedObject private var blockedSites = BlockedSites.shared
 
     static let downloadColor = Color(red: 0.71, green: 0.45, blue: 0.86)
     static let uploadColor = Color(red: 1.00, green: 0.62, blue: 0.20)
@@ -26,6 +27,11 @@ struct NetworkDetailView: View {
                     .monospacedDigit()
             }
             .padding(.horizontal, 4)
+
+            if blockedSites.config.lastMode != nil {
+                BlockedSitesRow()
+                divider
+            }
 
             NetworkTrafficGraph(
                 samples: traffic.history,

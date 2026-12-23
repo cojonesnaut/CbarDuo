@@ -5,6 +5,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
     case indicator
     case popover
     case desktopWidget
+    case network
     case general
     #if DEBUG
     case debug
@@ -17,6 +18,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         case .indicator: localized("Indicator")
         case .popover: localized("Popover")
         case .desktopWidget: localized("Desktop Widget")
+        case .network: localized("Network")
         case .general: localized("General")
         #if DEBUG
         case .debug: "Debug"
@@ -27,23 +29,25 @@ enum SettingsPage: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .indicator: "sparkles"
-        case .popover: "list.bullet.rectangle.fill"
+        case .popover: "list.bullet.rectangle"
         case .desktopWidget: "macwindow"
-        case .general: "gearshape.fill"
+        case .network: "network"
+        case .general: "gearshape"
         #if DEBUG
-        case .debug: "ladybug.fill"
+        case .debug: "ladybug"
         #endif
         }
     }
 
-    var color: Color {
+    var subtitle: String {
         switch self {
-        case .indicator: .blue
-        case .popover: Color(red: 0.25, green: 0.55, blue: 0.98)
-        case .desktopWidget: .teal
-        case .general: .gray
+        case .indicator: localized("The ring, the bar and the icon in your menu bar.")
+        case .popover: localized("What you see when you open CbarDuo.")
+        case .desktopWidget: localized("CbarDuo on your desktop.")
+        case .network: localized("Open blocked sites and choose a DNS server.")
+        case .general: localized("Startup, microphone, language and updates.")
         #if DEBUG
-        case .debug: .orange
+        case .debug: "Development diagnostics."
         #endif
         }
     }
@@ -62,6 +66,9 @@ struct SettingsView: View {
     @AppStorage(PreferenceKeys.adaptiveRingWhenCharged) private var adaptiveRingWhenCharged = false
     @AppStorage(PreferenceKeys.openOnHover) private var openOnHover = false
     @AppStorage(PreferenceKeys.showInDock) private var showInDock = false
+    @AppStorage(PreferenceKeys.micShortcut) private var micShortcutEnabled = false
+    @AppStorage(PreferenceKeys.micShortcutKeys) private var micShortcutKeys = ""
+    @State private var micShortcutRejected = false
     @AppStorage(PreferenceKeys.showDesktopWidget) private var showDesktopWidget = false
     @AppStorage(PreferenceKeys.desktopWidgetCustomDots) private var desktopWidgetCustomDots = DesktopWidgetDotsSource.volume.rawValue
     @AppStorage(PreferenceKeys.desktopWidgetCustomCenter) private var desktopWidgetCustomCenter = DesktopWidgetCenterSource.network.rawValue
@@ -77,6 +84,7 @@ struct SettingsView: View {
     @AppStorage(PreferenceKeys.barFill) private var barFillRaw = IndicatorBarFill.classic.rawValue
     @ObservedObject private var usageMonitor = SystemUsageMonitor.shared
     @ObservedObject private var updateController = UpdateController.shared
+    @ObservedObject private var micShortcut = MicShortcut.shared
     @StateObject private var launchAtLogin = LaunchAtLoginService()
     @ObservedObject private var adaptiveRingMonitor = AdaptiveRingMonitor.shared
     @State private var page: SettingsPage
@@ -92,11 +100,15 @@ struct SettingsView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            sidebar
-            Divider()
+            SettingsSidebar(page: $page, version: appVersion)
+                .frame(width: 220)
+                .padding([.top, .bottom, .leading], 10)
             detail
         }
-        .frame(minWidth: 640, idealWidth: 720, maxWidth: .infinity, minHeight: 460, idealHeight: 560, maxHeight: .infinity)
+        .frame(
+            minWidth: SettingsPresenter.minimumSize.width, maxWidth: .infinity,
+            minHeight: SettingsPresenter.minimumSize.height, maxHeight: .infinity
+        )
         .ignoresSafeArea()
         .focusRingsDisabled()
         .background(SettingsWindowConfigurator())
@@ -117,138 +129,104 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - Sidebar
-
-    private var sidebar: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            ForEach(SettingsPage.allCases) { item in
-                SettingsSidebarItem(
-                    symbol: item.symbol,
-                    color: item.color,
-                    title: item.title,
-                    isSelected: page == item
-                ) {
-                    page = item
-                }
-            }
-            Spacer(minLength: 16)
-            SettingsSegmentedControl(
-                selection: $appearanceRaw,
-                options: AppAppearance.allCases.map { ($0.rawValue, $0.title) }
-            )
-            .accessibilityLabel(localized("Appearance"))
-        }
-        .padding(.horizontal, 12)
-        .padding(.top, 52)
-        .padding(.bottom, 14)
-        .frame(width: 210)
-        .frame(maxHeight: .infinity)
-        .background(SettingsSidebarMaterial())
-    }
-
     // MARK: - Detail
 
-    @ViewBuilder
+    private static let previewFade: CGFloat = 16
+
     private var detail: some View {
         VStack(spacing: 0) {
+            // The preview stays in view while the settings that change it scroll.
             if page == .indicator {
-                indicatorPreview
-                Divider()
+                HStack(alignment: .top, spacing: 16) {
+                    SettingsPageHeader(page: page)
+                    Spacer(minLength: 0)
+                    indicatorPreview.padding(.top, -14)
+                }
+                .settingsPageWidth()
+                .padding(.top, 52)
+                .padding(.bottom, 6)
             }
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    switch page {
-                    case .indicator: indicatorPage
-                    case .popover: popoverPage
-                    case .desktopWidget: desktopWidgetPage
-                    case .general: generalPage
-                    #if DEBUG
-                    case .debug: debugPage
-                    #endif
+                VStack(alignment: .leading, spacing: 16) {
+                    if page != .indicator { SettingsPageHeader(page: page) }
+                    SettingsCardGrid {
+                        switch page {
+                        case .indicator: indicatorPage
+                        case .popover: popoverPage
+                        case .desktopWidget: desktopWidgetPage
+                        case .network: NetworkSettingsPage()
+                        case .general: generalPage
+                        #if DEBUG
+                        case .debug: debugPage.settingsFullWidth()
+                        #endif
+                        }
                     }
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, page == .indicator ? 20 : 44)
+                .settingsPageWidth()
+                .padding(.top, page == .indicator ? Self.previewFade : 52)
                 .padding(.bottom, 24)
-                .frame(maxWidth: 640, alignment: .leading)
-                .frame(maxWidth: .infinity)
+            }
+            // Cards fade out under the preview instead of being cut off in a line.
+            .mask {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                        .frame(height: page == .indicator ? Self.previewFade : 0)
+                    Color.black
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(SettingsStyle.detailBackground)
     }
 
     // MARK: Indicator
 
     private var indicatorPreview: some View {
-        HStack {
-            Text(localized("Preview").uppercased())
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.secondary)
-            Spacer()
-            HStack(spacing: 22) {
-                if let statusStore {
-                    LiveIndicatorPreviewTile(statusStore: statusStore, style: previewStyle, usageMonitor: usageMonitor)
-                } else {
-                    IndicatorPreviewTile(title: localized("Live"), status: Self.sampleStatus, style: previewStyle, barValue: sampleBarValue)
-                }
-                IndicatorPreviewTile(title: localized("Charging"), status: previewStatus(percentage: 64, pluggedIn: true), style: previewStyle, barValue: sampleBarValue)
-                IndicatorPreviewTile(title: localized("Low"), status: previewStatus(percentage: 12, pluggedIn: false), style: previewStyle, barValue: sampleBarValue)
+        HStack(spacing: 22) {
+            if let statusStore {
+                LiveIndicatorPreviewTile(statusStore: statusStore, style: previewStyle, usageMonitor: usageMonitor)
+            } else {
+                IndicatorPreviewTile(title: localized("Live"), status: Self.sampleStatus, style: previewStyle, barValue: sampleBarValue)
             }
-            .padding(.horizontal, 22)
-            .padding(.vertical, 10)
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(SettingsStyle.cardBackground)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(SettingsStyle.cardBorder)
-            )
-            Spacer()
+            IndicatorPreviewTile(title: localized("Charging"), status: previewStatus(percentage: 64, pluggedIn: true), style: previewStyle, barValue: sampleBarValue)
+            IndicatorPreviewTile(title: localized("Low"), status: previewStatus(percentage: 12, pluggedIn: false), style: previewStyle, barValue: sampleBarValue)
         }
-        .padding(.leading, 24)
-        .padding(.trailing, 24)
-        .padding(.top, 40)
-        .padding(.bottom, 14)
+        .fixedSize()
+        .padding(.horizontal, 22)
+        .padding(.vertical, 10)
+        .settingsGlass(RoundedRectangle(cornerRadius: SettingsGlass.cardRadius, style: .continuous))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(localized("Preview"))
     }
 
     @ViewBuilder
     private var indicatorPage: some View {
-        SettingsSection(title: localized("Ring")) {
+        SettingsCard(title: localized("Ring"), symbol: "circle.dashed") {
             SettingsToggleRow(
-                symbol: "percent",
-                color: .green,
                 title: localized("Show Percentage"),
-                subtitle: localized("Show the battery level above the menu bar icon."),
+                hint: localized("Show the battery level above the menu bar icon."),
                 isOn: $showBatteryPercentageInMenuBar
             )
             if showsBatteryRingSettings {
-                SettingsRowDivider()
                 SettingsToggleRow(
-                    symbol: "paintpalette.fill",
-                    color: .orange,
                     title: localized("Battery Color Coding"),
-                    subtitle: localized("Yellow in Low Power Mode and red below 20%. The ring is always green on power."),
+                    hint: localized("Yellow in Low Power Mode and red below 20%. The ring is always green on power."),
                     isOn: $batteryColorCoding
                 )
-                SettingsRowDivider()
                 SettingsToggleRow(
-                    symbol: "gauge.medium",
-                    color: .pink,
                     title: localized("Adaptive Ring When Charged"),
-                    subtitle: localized("Once fully charged on power, show system activity instead of the battery."),
+                    hint: localized("Once fully charged on power, show system activity instead of the battery."),
                     isOn: $adaptiveRingWhenCharged
                 )
             }
         }
 
         if showsAdaptiveRingSettings {
-            SettingsSection(
+            SettingsCard(
                 title: localized("Adaptive Ring"),
+                symbol: "gauge.medium",
                 footer: localized("Used only when multiple system conditions need attention. Critical conditions can still take priority.")
             ) {
-                SettingsRow(symbol: "gauge.medium", color: .pink, title: localized("Adaptive Ring Priority")) {
+                SettingsRow(title: localized("Adaptive Ring Priority")) {
                     Picker(localized("Adaptive Ring Priority"), selection: adaptiveRingPriority) {
                         ForEach(PerformancePreference.allCases, id: \.self) { preference in
                             Text(preference.localizedDisplayName).tag(preference)
@@ -258,10 +236,7 @@ struct SettingsView: View {
                     .pickerStyle(.menu)
                     .fixedSize()
                 }
-                SettingsRowDivider()
                 SettingsToggleRow(
-                    symbol: "paintpalette.fill",
-                    color: .orange,
                     title: localized("Adaptive Ring Color Coding"),
                     isOn: $adaptiveRingColorCoding
                 )
@@ -270,19 +245,19 @@ struct SettingsView: View {
 
         barSection
 
-        SettingsSection(
+        SettingsCard(
             title: localized("Icon"),
+            symbol: "menubar.rectangle",
             footer: localized("Choose a preset or fine-tune CbarDuo to better match your menu bar.")
         ) {
-            SettingsRow(symbol: "line.3.horizontal", color: .blue, title: localized("Thickness")) {
+            SettingsRow(title: localized("Thickness")) {
                 SettingsSegmentedControl(
                     selection: $iconThicknessRaw,
                     options: IconThickness.allCases.map { ($0.rawValue, $0.title) }
                 )
                 .accessibilityLabel(localized("Ring thickness"))
             }
-            SettingsRowDivider()
-            SettingsRow(symbol: "textformat.size", color: .indigo, title: localized("Icon Size")) {
+            SettingsRow(title: localized("Icon Size")) {
                 SettingsSegmentedControl(
                     selection: iconSizePreset,
                     options: [
@@ -294,15 +269,13 @@ struct SettingsView: View {
                 )
                 .accessibilityLabel(localized("Menu bar icon size"))
             }
-            SettingsRowDivider()
-            SettingsRow(symbol: "slider.horizontal.3", color: .orange, title: localized("Fine-tune")) {
+            SettingsRow(title: localized("Fine-tune")) {
                 HStack(spacing: 10) {
                     Slider(
                         value: resolvedMenuBarIconScale,
                         in: MenuBarIconSize.minimumScale...MenuBarIconSize.maximumScale,
                         step: MenuBarIconSize.step
                     )
-                    .tint(SettingsStyle.accent)
                     .frame(width: 170)
                     .accessibilityLabel(localized("Menu bar icon size"))
                     .accessibilityValue(iconScalePercentText)
@@ -312,10 +285,7 @@ struct SettingsView: View {
                         .frame(width: 40, alignment: .trailing)
                 }
             }
-            SettingsRowDivider()
             SettingsToggleRow(
-                symbol: "wand.and.stars",
-                color: .purple,
                 title: localized("Enable animations"),
                 isOn: $animationsEnabled
             )
@@ -324,15 +294,14 @@ struct SettingsView: View {
 
     // MARK: Bar
 
-    private static let barTint = Color(red: 0.86, green: 0.28, blue: 0.86)
-
     @ViewBuilder
     private var barSection: some View {
-        SettingsSection(
+        SettingsCard(
             title: localized("Bar"),
+            symbol: "circle.bottomhalf.filled",
             footer: localized("The bar under the ring. Network Activity, Memory and Disk are measured only while chosen.")
         ) {
-            SettingsRow(symbol: "circle.bottomhalf.filled", color: Self.barTint, title: localized("Slot")) {
+            SettingsRow(title: localized("Slot")) {
                 Picker(localized("Slot"), selection: $barSlotRaw) {
                     ForEach(IndicatorBarSlot.allCases, id: \.self) { slot in
                         Label(slot.title, systemImage: slot.symbol).tag(slot.rawValue)
@@ -342,8 +311,7 @@ struct SettingsView: View {
                 .pickerStyle(.menu)
                 .fixedSize()
             }
-            SettingsRowDivider()
-            SettingsRow(symbol: "paintbrush.pointed.fill", color: Self.barTint, title: localized("Style")) {
+            SettingsRow(title: localized("Style")) {
                 BarOptionPicker(
                     selection: $barStyleRaw,
                     options: IndicatorBarStyle.allCases.map { style in
@@ -351,8 +319,7 @@ struct SettingsView: View {
                     }
                 )
             }
-            SettingsRowDivider()
-            SettingsRow(symbol: "circle.lefthalf.filled", color: Self.barTint, title: localized("Fill Style")) {
+            SettingsRow(title: localized("Fill Style")) {
                 BarOptionPicker(
                     selection: $barFillRaw,
                     options: IndicatorBarFill.allCases.map { fill in
@@ -377,28 +344,23 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var popoverPage: some View {
-        SettingsSection(title: localized("Rows"), footer: localized("Choose which sections the popover shows.")) {
+        SettingsCard(title: localized("Rows"), symbol: "list.bullet", footer: localized("Choose which sections the popover shows.")) {
             ForEach(Array(PopoverTab.allCases.enumerated()), id: \.element) { index, tab in
-                if index > 0 { SettingsRowDivider() }
                 popoverRowToggle(tab)
             }
         }
 
-        SettingsSection(title: localized("Content")) {
+        SettingsCard(title: localized("Content"), symbol: "textformat") {
             SettingsToggleRow(
-                symbol: "battery.100",
-                color: .green,
                 title: localized("Show battery percentage in popover"),
                 isOn: $showBatteryPercentage
             )
         }
 
-        SettingsSection(title: localized("Behavior")) {
+        SettingsCard(title: localized("Behavior"), symbol: "cursorarrow") {
             SettingsToggleRow(
-                symbol: "cursorarrow.rays",
-                color: .indigo,
                 title: localized("Open on Hover"),
-                subtitle: localized("Open CbarDuo when the pointer moves over the menu bar icon."),
+                hint: localized("Open CbarDuo when the pointer moves over the menu bar icon."),
                 isOn: $openOnHover
             )
         }
@@ -411,7 +373,7 @@ struct SettingsView: View {
         return HStack(spacing: 12) {
             PopoverTabIcon(tab: tab, size: 14)
                 .foregroundStyle(.secondary)
-                .frame(width: SettingsStyle.tileSize)
+                .frame(width: 20)
             Text(tab.title)
                 .font(.system(size: 13))
             Spacer(minLength: 12)
@@ -424,12 +386,11 @@ struct SettingsView: View {
                 }
             ))
             .labelsHidden()
-            .toggleStyle(SettingsSwitchStyle())
+            .toggleStyle(.switch)
             .disabled(isLastVisible)
-            .opacity(isLastVisible ? 0.45 : 1)
             .help(isLastVisible ? localized("At least one section stays visible.") : "")
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 4)
         .frame(minHeight: 40)
     }
 
@@ -437,17 +398,14 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var desktopWidgetPage: some View {
-        SettingsSection(title: localized("Desktop Widget")) {
+        SettingsCard(title: localized("General"), symbol: "macwindow") {
             SettingsToggleRow(
-                symbol: "macwindow",
-                color: .teal,
                 title: localized("Show on Desktop"),
-                subtitle: localized("Show CbarDuo on the desktop. Click it to switch modes, drag it to move it."),
+                hint: localized("Show CbarDuo on the desktop. Click it to switch modes, drag it to move it."),
                 isOn: $showDesktopWidget
             )
             if showDesktopWidget {
-                SettingsRowDivider()
-                SettingsRow(symbol: "arrow.up.left.and.arrow.down.right", color: .orange, title: localized("Widget Size")) {
+                SettingsRow(title: localized("Widget Size")) {
                     SettingsSegmentedControl(
                         selection: $desktopWidgetSize,
                         options: DesktopWidgetSize.allCases.map { ($0.rawValue, $0.title) }
@@ -457,20 +415,18 @@ struct SettingsView: View {
         }
 
         if showDesktopWidget, DesktopWidgetMode.releasedModes.contains(.custom) {
-            SettingsSection(title: localized("Custom Mode")) {
-                SettingsRow(symbol: "circle.dashed", color: .green, title: localized("Custom Mode Ring")) {
+            SettingsCard(title: localized("Custom Mode"), symbol: "slider.horizontal.3") {
+                SettingsRow(title: localized("Custom Mode Ring")) {
                     menuPicker(localized("Custom Mode Ring"), selection: $desktopWidgetCustomRing) {
                         ForEach(DesktopWidgetRingSource.allCases, id: \.self) { Text($0.title).tag($0.rawValue) }
                     }
                 }
-                SettingsRowDivider()
-                SettingsRow(symbol: "circle.circle.fill", color: .blue, title: localized("Custom Mode Center")) {
+                SettingsRow(title: localized("Custom Mode Center")) {
                     menuPicker(localized("Custom Mode Center"), selection: $desktopWidgetCustomCenter) {
                         ForEach(DesktopWidgetCenterSource.allCases, id: \.self) { Text($0.title).tag($0.rawValue) }
                     }
                 }
-                SettingsRowDivider()
-                SettingsRow(symbol: "ellipsis", color: .pink, title: localized("Custom Mode Dots")) {
+                SettingsRow(title: localized("Custom Mode Dots")) {
                     menuPicker(localized("Custom Mode Dots"), selection: $desktopWidgetCustomDots) {
                         ForEach(DesktopWidgetDotsSource.allCases, id: \.self) { Text($0.title).tag($0.rawValue) }
                     }
@@ -483,53 +439,83 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var generalPage: some View {
-        SettingsSection(title: localized("Startup")) {
+        SettingsCard(title: "CbarDuo", symbol: "gearshape") {
+            SettingsRow(title: localized("Language")) {
+                menuPicker(localized("Language"), selection: $appLanguage) {
+                    ForEach(AppLanguage.allCases, id: \.self) { Text($0.displayName).tag($0.rawValue) }
+                }
+            }
+            SettingsRow(title: localized("Appearance")) {
+                SettingsSegmentedControl(
+                    selection: $appearanceRaw,
+                    options: AppAppearance.allCases.map { ($0.rawValue, $0.title) }
+                )
+                .accessibilityLabel(localized("Appearance"))
+            }
             SettingsToggleRow(
-                symbol: "power",
-                color: .red,
                 title: localized("Launch CbarDuo at login"),
-                subtitle: launchAtLogin.requiresApproval
+                hint: launchAtLogin.requiresApproval
                     ? localized("Approval is required in System Settings → General → Login Items.")
                     : nil,
                 isOn: Binding(get: { launchAtLogin.isEnabled }, set: launchAtLogin.setEnabled)
             )
             if let errorMessage = launchAtLogin.errorMessage {
                 Text(errorMessage)
-                    .font(.caption)
+                    .font(.system(size: 11))
                     .foregroundStyle(.red)
                     .textSelection(.enabled)
-                    .padding(.bottom, 10)
+                    .padding(.vertical, 8)
             }
-            SettingsRowDivider()
             SettingsToggleRow(
-                symbol: "dock.rectangle",
-                color: .blue,
                 title: localized("Show in Dock"),
-                subtitle: localized("Show the CbarDuo icon in the Dock. Clicking it opens Settings."),
+                hint: localized("Show the CbarDuo icon in the Dock. Clicking it opens Settings."),
                 isOn: $showInDock
             )
         }
 
-        SettingsSection(title: localized("Language")) {
-            SettingsRow(symbol: "globe", color: .blue, title: localized("Language")) {
-                menuPicker(localized("Language"), selection: $appLanguage) {
-                    ForEach(AppLanguage.allCases, id: \.self) { Text($0.displayName).tag($0.rawValue) }
+        SettingsCard(title: localized("Microphone"), symbol: "mic") {
+            SettingsToggleRow(
+                title: localized("Mute Shortcut"),
+                hint: micShortcut.isUnavailable
+                    ? localized("%@ is already used by another app.", micShortcutLabel)
+                    : localized("Press %@ in any app to mute or unmute the microphone.", micShortcutLabel),
+                isOn: $micShortcutEnabled
+            )
+            if micShortcutEnabled {
+                SettingsRow(
+                    title: localized("Shortcut"),
+                    hint: micShortcutRejected
+                        ? localized("That would block a key other apps use. Add ⌃ or ⌥, or use the right ⌘.")
+                        : localized("Click the keys, then press new ones. Esc cancels.")
+                ) {
+                    ShortcutRecorder(
+                        label: micShortcutLabel,
+                        isDefault: KeyShortcut(rawValue: micShortcutKeys) == nil,
+                        onRecord: { shortcut in
+                            micShortcutRejected = !shortcut.isAllowed
+                            // Recording the default goes back to it, so it keeps following the layout.
+                            if shortcut.isAllowed { micShortcutKeys = shortcut == .micDefault ? "" : shortcut.rawValue }
+                            return shortcut.isAllowed
+                        },
+                        onReset: {
+                            micShortcutRejected = false
+                            micShortcutKeys = ""
+                        }
+                    )
                 }
             }
         }
 
-        SettingsSection(title: localized("Updates")) {
+        SettingsCard(title: localized("Updates"), symbol: "arrow.down.circle") {
             SettingsToggleRow(
-                symbol: "arrow.triangle.2.circlepath",
-                color: .green,
                 title: localized("Automatically check for updates"),
                 isOn: automaticUpdatesBinding
             )
-            SettingsRowDivider()
-            SettingsRow(symbol: "arrow.down.circle.fill", color: .blue, title: localized("Version %@", appVersion)) {
+            SettingsRow(title: localized("Version %@", appVersion)) {
                 Button(localized("Check for Updates…")) {
                     updateController.checkForUpdates()
                 }
+                .settingsButtonStyle()
                 .disabled(!updateController.canCheckForUpdates)
             }
         }
@@ -592,6 +578,10 @@ struct SettingsView: View {
         bluetooth: BluetoothStatus(isAvailable: true, isPoweredOn: true)
     )
 
+    private var micShortcutLabel: String {
+        (KeyShortcut(rawValue: micShortcutKeys) ?? .micDefault).label
+    }
+
     private var appVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
     }
@@ -645,6 +635,15 @@ struct SettingsView: View {
         #else
         deviceContextService.current().ringBehavior == .batteryRing
         #endif
+    }
+}
+
+private extension View {
+    /// Pages stop growing here and center, as a reading column does.
+    func settingsPageWidth() -> some View {
+        padding(.horizontal, 28)
+            .frame(maxWidth: 980, alignment: .leading)
+            .frame(maxWidth: .infinity)
     }
 }
 

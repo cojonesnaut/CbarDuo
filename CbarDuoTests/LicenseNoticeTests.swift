@@ -16,6 +16,7 @@ final class LicenseNoticeTests: XCTestCase {
     func testAppCarriesThirdPartyNotices() throws {
         let notices = try text("THIRD_PARTY_NOTICES", "md")
         XCTAssertTrue(notices.contains("Copyright (c) 2026 pantafive"))
+        XCTAssertTrue(notices.contains("Copyright (c) 2026 Ali Akpoyraz"))
         XCTAssertTrue(notices.contains("Andy Matuschak"))
     }
 }

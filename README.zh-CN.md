@@ -144,7 +144,9 @@ CbarDuo 1.4.10 使用临时（ad-hoc）签名，未经 Apple 公证。CbarDuo �
 - 无分析或追踪
 - 无后端遥测
 - 不上传系统状态
-- 无无关网络请求
+- CbarDuo 会连接 GitHub 检查更新，可在设置中关闭自动检查
+- **启用 DPI** 用于打开被你的网络屏蔽的网站，默认关闭。开启后，或当你点击 **测试网站** 时，CbarDuo 会向 Cloudflare（Cloudflare 无响应时向 Google）查询你列表中网站的地址。只有这些网站会在你的 Mac 上经过 CbarDuo，加密连接始终保持加密
+- 无其他网络请求
 
 CbarDuo 是独立项目，与 Apple Inc. 没有隶属、赞助或认可关系。
 

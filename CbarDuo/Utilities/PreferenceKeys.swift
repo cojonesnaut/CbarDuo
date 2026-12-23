@@ -21,10 +21,18 @@ enum PreferenceKeys {
     static let desktopWidgetFrameX = "cbarDuo.desktopWidget.frameX"
     static let desktopWidgetFrameY = "cbarDuo.desktopWidget.frameY"
     static let popoverTab = "cbarDuo.popoverTab"
+    /// Stay on the current microphone when a Bluetooth headset connects. Off by default.
+    static let keepsMicrophone = "cbarDuo.keepsMicrophone"
+    /// Mute and unmute the microphone from any app. Off by default.
+    static let micShortcut = "cbarDuo.micShortcut"
+    /// The keys for it, as `KeyShortcut.rawValue`. Unset means the default, right ⌘M.
+    static let micShortcutKeys = "cbarDuo.micShortcutKeys"
     static let appearance = "cbarDuo.appearance"
     static let iconThickness = "cbarDuo.iconThickness"
     static let barSlot = "cbarDuo.bar.slot"
     static let popoverHiddenTabs = "cbarDuo.popoverHiddenTabs"
+    /// `BlockedSitesConfig` as JSON. Off by default.
+    static let blockedSites = "cbarDuo.blockedSites"
     static let barStyle = "cbarDuo.bar.style"
     static let barFill = "cbarDuo.bar.fill"
 

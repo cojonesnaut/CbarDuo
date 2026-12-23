@@ -65,6 +65,46 @@ final class HardwareIntegrationTests: XCTestCase {
         XCTAssertEqual(latest?.volume.level ?? -1, targetLevel, accuracy: 0.025)
     }
 
+    /// Mutes the real microphone for a moment, then puts it back.
+    @MainActor
+    func testMicrophoneMuteRoundTrip() async throws {
+        try requireHardwareValidation()
+
+        let microphone = try AudioObjectID.system.readDefaultInput()
+        try XCTSkipIf(!microphone.isValid, "no microphone")
+        try XCTSkipIf(microphone.isInUse, "an app is using the microphone")
+
+        let service = AudioOutputService()
+        var latest: AudioStatus?
+        service.onStatusChange = { latest = $0 }
+        service.start()
+
+        let initial = try XCTUnwrap(latest).inputVolume
+        try XCTSkipIf(!initial.canBeSilenced || initial.isSilent, "the microphone can't be muted, or already is")
+        defer { service.unmuteInputs() }
+
+        XCTAssertTrue(service.setInputMuted(true))
+        XCTAssertEqual(latest?.inputVolume.isSilent, true)
+        XCTAssertTrue(service.setInputMuted(false))
+        XCTAssertEqual(latest?.inputVolume.isSilent, false)
+        XCTAssertEqual(latest?.inputVolume.level ?? 0, initial.level ?? 0, accuracy: 0.025)
+
+        // Raising the level unmutes.
+        XCTAssertTrue(service.setInputMuted(true))
+        if initial.isSettable, let level = initial.level {
+            XCTAssertTrue(service.setInputVolume(level))
+            try await Task.sleep(for: .milliseconds(300))
+            XCTAssertEqual(latest?.inputVolume.isSilent, false)
+        }
+
+        // Quitting while muted.
+        XCTAssertTrue(service.setInputMuted(true))
+        service.unmuteInputs()
+        service.refresh()
+        XCTAssertEqual(latest?.inputVolume.isSilent, false)
+        XCTAssertEqual(latest?.inputVolume.level ?? 0, initial.level ?? 0, accuracy: 0.025)
+    }
+
     @MainActor
     func testCurrentOutputCanStartVolumeFeedbackPlayback() async throws {
         try requireHardwareValidation()
@@ -193,5 +233,19 @@ final class HardwareIntegrationTests: XCTestCase {
         guard ProcessInfo.processInfo.environment["CBARDUO_HARDWARE_VALIDATION"] == "1" else {
             throw XCTSkip("Enable explicit real-hardware validation with CBARDUO_HARDWARE_VALIDATION=1")
         }
+    }
+}
+
+private extension AudioObjectID {
+    func readDefaultInput() throws -> AudioDeviceID {
+        var device = AudioDeviceID(kAudioObjectUnknown)
+        try read(kAudioHardwarePropertyDefaultInputDevice, into: &device)
+        return device
+    }
+
+    var isInUse: Bool {
+        var running: UInt32 = 0
+        try? read(kAudioDevicePropertyDeviceIsRunningSomewhere, into: &running)
+        return running != 0
     }
 }

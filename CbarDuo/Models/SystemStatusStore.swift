@@ -129,12 +129,18 @@ final class SystemStatusStore: ObservableObject {
         ) { [weak self] _ in
             Task { @MainActor in
                 self?.updateBarNetworkNeed()
+                self?.updateMicLock()
                 self?.laptopRingModeController.setAdaptiveWhenChargedEnabled(
                     UserDefaults.standard.bool(forKey: PreferenceKeys.adaptiveRingWhenCharged)
                 )
             }
         }
         updateBarNetworkNeed()
+        updateMicLock()
+    }
+
+    private func updateMicLock() {
+        audioOutputService.keepsMicrophone = UserDefaults.standard.bool(forKey: PreferenceKeys.keepsMicrophone)
     }
 
     private func updateBarNetworkNeed() {
@@ -204,6 +210,10 @@ final class SystemStatusStore: ObservableObject {
         networkService.refresh()
         audioOutputService.refresh()
         bluetoothService.refresh()
+    }
+
+    func requestBluetoothAccess() {
+        bluetoothService.requestAccess()
     }
 
     func requestWiFiSSIDAccess(trigger: LocationRequestTrigger) {
@@ -298,6 +308,20 @@ final class SystemStatusStore: ObservableObject {
     @discardableResult
     func setInputVolume(_ level: Double) -> Bool {
         audioOutputService.setInputVolume(level)
+    }
+
+    @discardableResult
+    func setInputMuted(_ muted: Bool) -> Bool {
+        audioOutputService.setInputMuted(muted)
+    }
+
+    @discardableResult
+    func toggleInputMute() -> Bool {
+        setInputMuted(!status.audio.inputVolume.isSilent)
+    }
+
+    func unmuteInputs() {
+        audioOutputService.unmuteInputs()
     }
 
     private func mutate(_ update: (inout SystemStatus) -> Void) {

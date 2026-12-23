@@ -110,7 +110,9 @@ AirPods and Bluetooth audio classification is best-effort using public system me
 - No analytics or tracking.
 - No backend or telemetry.
 - No system-status uploads.
-- No unrelated network requests.
+- CbarDuo contacts GitHub to check for updates. Automatic checks can be turned off in Settings.
+- **Enable DPI** opens sites your network blocks and is off by default. While it is on, or when you press **Test Sites**, CbarDuo asks Cloudflare, or Google if Cloudflare doesn't answer, for the addresses of the sites in your list. Only those sites pass through CbarDuo, on your Mac, and encrypted connections stay encrypted.
+- No other network requests.
 
 ## Known limitations
 

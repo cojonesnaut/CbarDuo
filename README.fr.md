@@ -110,7 +110,9 @@ La classification audio AirPods et Bluetooth est une approximation basée sur le
 - Aucune analyse ni suivi.
 - Aucun backend ni télémétrie.
 - Aucun envoi de l'état du système.
-- Aucune requête réseau sans rapport.
+- CbarDuo contacte GitHub pour rechercher les mises à jour. La vérification automatique peut être désactivée dans les Réglages.
+- **Activer DPI** ouvre les sites bloqués par votre réseau et est désactivé par défaut. Quand cette option est activée, ou quand vous cliquez sur **Tester les sites**, CbarDuo demande à Cloudflare, ou à Google si Cloudflare ne répond pas, les adresses des sites de votre liste. Seuls ces sites passent par CbarDuo, sur votre Mac, et les connexions chiffrées restent chiffrées.
+- Aucune autre requête réseau.
 
 ## Limites connues
 

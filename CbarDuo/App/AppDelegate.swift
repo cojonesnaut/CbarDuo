@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var desktopWidgetController: DesktopWidgetController?
     private var menuBarController: MenuBarController?
     private var wakeObserver: NSObjectProtocol?
+    private var networkNameObserver: AnyCancellable?
     private var dockPreferenceObserver: NSObjectProtocol?
     private var windowPolicyObserver: NSObjectProtocol?
     private var windowResizeObserver: NSObjectProtocol?
@@ -28,6 +29,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             PreferenceKeys.batteryColorCoding: false,
             PreferenceKeys.adaptiveRingWhenCharged: false,
             PreferenceKeys.openOnHover: false,
+            PreferenceKeys.keepsMicrophone: false,
+            PreferenceKeys.micShortcut: false,
             PreferenceKeys.showInDock: false,
             PreferenceKeys.showBatteryPercentageInMenuBar: false
         ])
@@ -64,6 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Task { @MainActor in
                 self?.applyDockPolicy()
                 self?.applyDesktopWidgetPolicy()
+                self?.applyMicShortcut()
                 AppAppearance.applyCurrent()
             }
         }
@@ -104,6 +108,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let statusStore = SystemStatusStore()
         self.statusStore = statusStore
         SettingsPresenter.statusStore = statusStore
+        MicShortcut.shared.onPress = { [weak statusStore] in
+            // Nothing was muted: say so rather than leave the microphone live.
+            if statusStore?.toggleInputMute() != true { NSSound.beep() }
+        }
+        applyMicShortcut()
+        BlockedSites.shared.start()
+        networkNameObserver = statusStore.$status.map(\.network.ssid).removeDuplicates().sink { BlockedSites.shared.network = $0 }
         SystemUsageMonitor.shared.start()
         SystemTabMonitor.shared.startHistory()
         let network = statusStore.status.network
@@ -134,6 +145,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let menuBarController = MenuBarController(statusStore: statusStore)
         self.menuBarController = menuBarController
+        // Only now, so that the icon doesn't wait for an answer.
+        statusStore.requestBluetoothAccess()
 
         #if DEBUG
         FilmTimelinePlayer.shared.startIfConfigured(store: statusStore, menuBarController: menuBarController)
@@ -177,6 +190,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         desktopWidgetController?.setVisible(visible)
     }
 
+    private func applyMicShortcut() {
+        MicShortcut.shared.configure(
+            isEnabled: UserDefaults.standard.bool(forKey: PreferenceKeys.micShortcut),
+            shortcut: UserDefaults.standard.string(forKey: PreferenceKeys.micShortcutKeys).flatMap(KeyShortcut.init)
+        )
+    }
+
     private func applyDockPolicy() {
         let wantsDock = UserDefaults.standard.bool(forKey: PreferenceKeys.showInDock)
         let target: NSApplication.ActivationPolicy = wantsDock ? .regular : .accessory
@@ -217,6 +237,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         // Ramp adjusted apps back to full before their taps go, so none jumps.
         PerAppVolumeEngine.shared.fadeOutAndStop()
+        statusStore?.unmuteInputs()
+        BlockedSites.shared.shutdown()
         #if DEBUG
         if let marketingCaptureObserver {
             DistributedNotificationCenter.default().removeObserver(marketingCaptureObserver)

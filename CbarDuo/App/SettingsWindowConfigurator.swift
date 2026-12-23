@@ -23,21 +23,25 @@ enum SettingsWindowPolicy {
         // controller push the view's preferred content size back into the
         // window, silently re-locking it. That is why resizing worked
         // briefly after opening (and once per resize) and then died.
-        // Empty sizingOptions stops the controller from pushing sizes at
+        // Empty sizingOptions stops the hosting view from pushing sizes at
         // all; the frame minimums above remain the only floor.
-        if let hosting = window.contentViewController as? NSHostingController<SettingsView> {
-            hosting.sizingOptions = []
-            applyChrome(to: window)
-        }
+        // (`SettingsPresenter` does that for the window it creates.)
+        if window.identifier == SettingsPresenter.windowIdentifier { applyChrome(to: window) }
     }
 
-    /// No visible title: the sidebar runs under the traffic lights. Re-applied with the
-    /// rest of the policy because SwiftUI can restore a visible title on re-render.
+    /// No visible title: the sidebar runs under the traffic lights, and the window is clear
+    /// so its glass is all there is. The empty toolbar makes the title bar tall enough for
+    /// the traffic lights to sit inside the sidebar.
     static func applyChrome(to window: NSWindow) {
         window.styleMask.insert(.fullSizeContentView)
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
-        window.toolbar = nil
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        if window.toolbar == nil {
+            window.toolbar = NSToolbar(identifier: "CbarDuoSettings")
+            window.toolbarStyle = .unified
+        }
     }
 }
 
@@ -53,8 +57,9 @@ enum SettingsWindowPolicy {
 /// the declared Settings scene remains only as structural plumbing.
 @MainActor
 enum SettingsPresenter {
-    static let minimumSize = NSSize(width: 640, height: 460)
-    static let defaultSize = NSSize(width: 720, height: 580)
+    static let minimumSize = NSSize(width: 700, height: 480)
+    static let defaultSize = NSSize(width: 800, height: 640)
+    static let windowIdentifier = NSUserInterfaceItemIdentifier("CbarDuoSettings")
 
     /// The app's live status, handed to the Indicator preview. Set once at launch.
     static weak var statusStore: SystemStatusStore?
@@ -67,19 +72,11 @@ enum SettingsPresenter {
             window.makeKeyAndOrderFront(nil)
             return
         }
-        let hosting = NSHostingController(rootView: SettingsView(statusStore: statusStore))
-        let window = NSWindow(contentViewController: hosting)
-        window.title = localized("CbarDuo Settings")
-        window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
-        SettingsWindowPolicy.applyChrome(to: window)
-        window.isMovableByWindowBackground = true
-        window.minSize = minimumSize
-        window.isReleasedWhenClosed = false
-        window.setContentSize(defaultSize)
-        if !window.setFrameUsingName("CbarDuoSettingsWindowV2") {
+        let window = makeWindow()
+        if !window.setFrameUsingName("CbarDuoSettingsWindowV3") {
             window.center()
         }
-        window.setFrameAutosaveName("CbarDuoSettingsWindowV2")
+        window.setFrameAutosaveName("CbarDuoSettingsWindowV3")
         self.window = window
         closeObserver = NotificationCenter.default.addObserver(
             forName: NSWindow.willCloseNotification,
@@ -89,6 +86,26 @@ enum SettingsPresenter {
             MainActor.assumeIsolated { releaseWindow() }
         }
         window.makeKeyAndOrderFront(nil)
+    }
+
+    static func makeWindow(initialPage: SettingsPage = .indicator) -> NSWindow {
+        let window = NSWindow(
+            contentRect: NSRect(origin: .zero, size: defaultSize),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+            backing: .buffered,
+            defer: false
+        )
+        window.identifier = windowIdentifier
+        window.title = localized("CbarDuo Settings")
+        SettingsWindowPolicy.applyChrome(to: window)
+        window.isMovableByWindowBackground = true
+        window.minSize = minimumSize
+        window.isReleasedWhenClosed = false
+        let hosting = NSHostingView(rootView: SettingsView(statusStore: statusStore, initialPage: initialPage))
+        hosting.sizingOptions = []
+        window.contentView = SettingsGlass.backdrop(holding: hosting)
+        window.setContentSize(defaultSize)
+        return window
     }
 
     /// Drops the closed window and its SwiftUI view tree. Keeping it around
@@ -105,7 +122,7 @@ enum SettingsPresenter {
         // Detach the content after the close finishes, so AppKit is not
         // tearing down the view it is still closing.
         DispatchQueue.main.async {
-            window.contentViewController = nil
+            window.contentView = nil
             MemoryRelief.releaseFreedPages()
         }
     }

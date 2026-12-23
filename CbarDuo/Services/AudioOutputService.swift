@@ -34,6 +34,12 @@ final class AudioOutputService {
     private var lastStatus: AudioStatus?
     private var isStarted = false
 
+    /// Stay on the current microphone when a Bluetooth headset connects.
+    var keepsMicrophone = false
+    private var micLock = MicLockPolicy()
+    /// Microphones muted here, by UID, with their level before.
+    private var mutedInputs: [String: Double] = [:]
+
     func start() {
         guard !isStarted else { return }
         isStarted = true
@@ -91,7 +97,64 @@ final class AudioOutputService {
 
         let scalar = Float32(min(max(level, 0), 1))
         inputWriter.submit(.init(device: currentDefaultInputID, addresses: currentInputVolumeAddresses, level: scalar))
+
+        // Raising the level unmutes, as it does for the output.
+        if scalar > 0,
+           lastStatus?.inputVolume.isMuted == true,
+           let address = muteAddress(deviceID: currentDefaultInputID, scope: kAudioDevicePropertyScopeInput) {
+            _ = write(UInt32(0), to: currentDefaultInputID, address: address)
+        }
         return true
+    }
+
+    /// Mutes the default microphone itself, so every app using it hears
+    /// nothing. Like switching devices, this opens no capture stream and needs
+    /// no microphone permission.
+    @discardableResult
+    func setInputMuted(_ muted: Bool) -> Bool {
+        let result = setMuted(muted, microphone: currentDefaultInputID)
+        refreshVolumes()
+        return result
+    }
+
+    /// Unmutes what was muted here. macOS shows no mute for microphones, so one
+    /// left muted after CbarDuo quits would be silent with nothing to say why.
+    func unmuteInputs() {
+        for uid in mutedInputs.keys {
+            guard let deviceID = deviceID(forUID: uid) else { continue }
+            setMuted(false, microphone: deviceID)
+        }
+    }
+
+    @discardableResult
+    private func setMuted(_ muted: Bool, microphone deviceID: AudioDeviceID) -> Bool {
+        let status = readInputVolumeStatus(deviceID: deviceID)
+        guard let uid = readString(objectID: deviceID, selector: kAudioDevicePropertyDeviceUID),
+              let plan = MicMutePlan.make(muted: muted, microphone: status, levelBefore: mutedInputs[uid])
+        else { return false }
+
+        var succeeded = true
+        if let mute = plan.mute,
+           let address = muteAddress(deviceID: deviceID, scope: kAudioDevicePropertyScopeInput) {
+            succeeded = write(UInt32(mute ? 1 : 0), to: deviceID, address: address)
+        }
+        if let level = plan.level {
+            for address in volumeAddresses(deviceID: deviceID, scope: kAudioDevicePropertyScopeInput) {
+                succeeded = write(Float32(level), to: deviceID, address: address) && succeeded
+            }
+        }
+        if succeeded { mutedInputs[uid] = muted ? (status.level ?? 0) : nil }
+        return succeeded
+    }
+
+    private func write<T: BitwiseCopyable>(
+        _ value: T,
+        to deviceID: AudioDeviceID,
+        address: AudioObjectPropertyAddress
+    ) -> Bool {
+        var address = address
+        var value = value
+        return AudioObjectSetPropertyData(deviceID, &address, 0, nil, UInt32(MemoryLayout<T>.size), &value) == noErr
     }
 
     @discardableResult
@@ -186,6 +249,7 @@ final class AudioOutputService {
             return false
         }
         if deviceID == readDefaultInputDeviceID() {
+            micLock.userChose(uid)
             return true
         }
 
@@ -207,8 +271,29 @@ final class AudioOutputService {
             UInt32(MemoryLayout<AudioDeviceID>.size),
             &value
         )
+        if result == noErr { micLock.userChose(uid) }
         refresh()
         return result == noErr && readDefaultInputDeviceID() == deviceID
+    }
+
+    /// Puts the input back when a Bluetooth headset took it by connecting.
+    private func applyMicLock(current: AudioDeviceStatus?, inputs: [AudioDeviceStatus]) {
+        let lidIsClosed = keepsMicrophone && LidState.isClosed
+        guard let microphone = micLock.update(
+            current: current,
+            // Nothing to go back to: the lid turns the built-in microphone off.
+            inputs: lidIsClosed ? inputs.filter { $0.transport != .builtIn } : inputs,
+            isEnabled: keepsMicrophone,
+            at: ProcessInfo.processInfo.systemUptime
+        ) else { return }
+
+        // The headset is still being set up, and a switch made in the middle
+        // of that is sometimes taken straight back.
+        Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(250))
+            guard let self, keepsMicrophone, micLock.kept == microphone else { return }
+            setDefaultInput(uid: microphone)
+        }
     }
 
     /// Re-reads only the output and input levels. Used while a slider is
@@ -220,7 +305,7 @@ final class AudioOutputService {
             return
         }
         status.volume = readVolumeStatus(deviceID: currentDefaultDeviceID)
-        status.inputVolume = readVolumeStatus(deviceID: currentDefaultInputID, scope: kAudioDevicePropertyScopeInput)
+        status.inputVolume = readInputVolumeStatus(deviceID: currentDefaultInputID)
         publish(status)
     }
 
@@ -271,9 +356,9 @@ final class AudioOutputService {
             currentDefaultInputID = defaultInputID
             bindDefaultInputListeners()
         }
-        let inputVolume = readVolumeStatus(deviceID: defaultInputID, scope: kAudioDevicePropertyScopeInput)
-        let defaultInputUID = makeDeviceStatus(defaultInputID)?.uid
-        let defaultInput = inputDevices.first { $0.uid == defaultInputUID }
+        let inputVolume = readInputVolumeStatus(deviceID: defaultInputID)
+        let currentInput = makeDeviceStatus(defaultInputID)
+        let defaultInput = inputDevices.first { $0.uid == currentInput?.uid }
         publish(
             AudioStatus(
                 isAvailable: defaultOutput != nil || !outputDevices.isEmpty,
@@ -287,6 +372,7 @@ final class AudioOutputService {
                 outputIsInCallMode: readIsInCallMode(deviceID: defaultDeviceID)
             )
         )
+        applyMicLock(current: currentInput, inputs: inputDevices)
     }
 
     private func registerSystemListener(selector: AudioObjectPropertySelector) {
@@ -355,14 +441,15 @@ final class AudioOutputService {
         }
     }
 
-    /// Keeps the input level current when it changes elsewhere (Sound settings,
-    /// another app).
+    /// Keeps the input level and mute current when they change elsewhere
+    /// (Sound settings, another app).
     private func bindDefaultInputListeners() {
         removeListeners(&inputDeviceListeners)
         currentInputVolumeAddresses = []
         guard currentDefaultInputID != kAudioObjectUnknown else { return }
         currentInputVolumeAddresses = volumeAddresses(deviceID: currentDefaultInputID, scope: kAudioDevicePropertyScopeInput)
-        for var address in currentInputVolumeAddresses {
+        let muteAddress = muteAddress(deviceID: currentDefaultInputID, scope: kAudioDevicePropertyScopeInput)
+        for var address in currentInputVolumeAddresses + [muteAddress].compactMap({ $0 }) {
             let listener: PropertyListener = { [weak self] _, _ in
                 Task { @MainActor in self?.refreshVolumes() }
             }
@@ -600,6 +687,17 @@ final class AudioOutputService {
                 isSettable(objectID: deviceID, address: $0)
             } ?? false
         )
+    }
+
+    /// Some USB microphones can be muted but have no level to read.
+    private func readInputVolumeStatus(deviceID: AudioDeviceID) -> OutputVolumeStatus {
+        var status = readVolumeStatus(deviceID: deviceID, scope: kAudioDevicePropertyScopeInput)
+        if status.level == nil, deviceID != kAudioObjectUnknown,
+           var address = muteAddress(deviceID: deviceID, scope: kAudioDevicePropertyScopeInput) {
+            status.isMuted = readUInt32(objectID: deviceID, address: &address).map { $0 != 0 } ?? false
+            status.isMuteSettable = isSettable(objectID: deviceID, address: address)
+        }
+        return status
     }
 
     private func volumeAddresses(

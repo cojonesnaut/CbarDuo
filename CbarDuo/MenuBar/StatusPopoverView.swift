@@ -8,6 +8,7 @@ struct StatusPopoverView: View {
     @AppStorage(PreferenceKeys.batteryColorCoding) private var batteryColorCoding = false
     @AppStorage(PreferenceKeys.popoverTab) private var tabRaw = PopoverTab.network.rawValue
     @AppStorage(PreferenceKeys.popoverHiddenTabs) private var hiddenTabsRaw = ""
+    @AppStorage(PreferenceKeys.keepsMicrophone) private var keepsMicrophone = false
     @State private var showingBatteryDetail = false
     @AppStorage(PreferenceKeys.barSlot) private var barSlotRaw = IndicatorBarSlot.volume.rawValue
     @ObservedObject private var usageMonitor = SystemUsageMonitor.shared
@@ -166,6 +167,8 @@ struct StatusPopoverView: View {
         VStack(alignment: .leading, spacing: 10) {
             inputPanel
             PopoverDivider()
+            KeepMicrophoneRow(isOn: $keepsMicrophone)
+            PopoverDivider()
             RecordingAppsSection()
         }
     }
@@ -181,20 +184,12 @@ struct StatusPopoverView: View {
             onSelect: { statusStore.setDefaultInput(uid: $0) },
             onOpenSoundSettings: openSoundSettings
         ) {
-            let inputVolume = statusStore.status.audio.inputVolume
-            if inputVolume.isSettable, let level = inputVolume.level {
-                FaderSlider(
-                    level: level,
-                    symbol: level > 0 ? "mic.fill" : "mic.slash.fill",
-                    onChange: { _ = statusStore.setInputVolume($0) }
+            if statusStore.status.audio.defaultInput != nil {
+                MicLevelRow(
+                    microphone: statusStore.status.audio.inputVolume,
+                    onSetVolume: { _ = statusStore.setInputVolume($0) },
+                    onSetMuted: { _ = statusStore.setInputMuted($0) }
                 )
-                .accessibilityLabel(localized("Input volume"))
-                .accessibilityValue(localized("%d%%", Int((level * 100).rounded())))
-            } else if statusStore.status.audio.defaultInput != nil {
-                Text(localized("Controlled by device"))
-                    .font(PopoverFont.detail)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
             }
         }
     }
