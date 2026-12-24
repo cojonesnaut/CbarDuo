@@ -8,9 +8,9 @@
 
 [English](README.md) | [Français](README.fr.md) | [简体中文](README.zh-CN.md) | [Русский](README.ru.md) | [Українська](README.uk.md) | [ไทย](README.th.md)
 
-[**Télécharger CbarDuo 1.5.0**](https://github.com/cojonesnaut/CbarDuo/releases/download/v1.5.0/CbarDuo-1.5.0.dmg) · [**Toutes les versions**](https://github.com/cojonesnaut/CbarDuo/releases) · [**Signaler un bug**](https://github.com/cojonesnaut/CbarDuo/issues)
+[**Télécharger CbarDuo 1.5.1**](https://github.com/cojonesnaut/CbarDuo/releases/download/v1.5.1/CbarDuo-1.5.1.dmg) · [**Toutes les versions**](https://github.com/cojonesnaut/CbarDuo/releases) · [**Signaler un bug**](https://github.com/cojonesnaut/CbarDuo/issues)
 
-CbarDuo 1.5.0 (Build 20) · macOS 15+ · Apple Silicon uniquement · Gratuit et open source
+CbarDuo 1.5.1 (Build 21) · macOS 15+ · Apple Silicon uniquement · Gratuit et open source
 
 > **Remarque :** CbarDuo est un fork de [DuoBar](https://github.com/Mikeli7666/DuoBar) par Mikeli7666.
 
@@ -43,7 +43,7 @@ Sur les MacBook, l'anneau de batterie extérieur affiche le niveau de batterie e
 
 ## CbarDuo sur macOS
 
-La version 1.5.0 actuelle ouvre les sites bloqués par votre réseau avec Activer DPI, ajoute la coupure et le verrouillage du micro, et apporte une nouvelle fenêtre de réglages et une mémoire encore allégée, en plus de l'icône VPN de macOS, du défilement sur les curseurs de volume et de l'avertissement de qualité d'appel pour les casques Bluetooth de la 1.4.10, de l'anneau de batterie complet sur un MacBook chargé de la 1.4.9, du widget de bureau aligné sur la barre des menus de la 1.4.8, de la mémoire allégée et du widget de bureau au style macOS de la 1.4.7, du français de la 1.4.6, de la nouvelle icône et du turc de la 1.4.5, de la forte baisse d'utilisation du processeur et de la batterie de la 1.4.4 et de la fenêtre repensée de la 1.4.3 avec des onglets Réseau, Volume, Micro, Batterie, Bluetooth et Système, du volume par app et des statistiques système et d'alimentation.
+La version 1.5.1 actuelle rend les onglets de la fenêtre plus lisibles et redessine l'icône Bluetooth, en plus d'Activer DPI pour les sites bloqués par votre réseau, de la coupure et du verrouillage du micro, de la nouvelle fenêtre de réglages et de la mémoire encore allégée de la 1.5.0, de l'icône VPN de macOS, du défilement sur les curseurs de volume et de l'avertissement de qualité d'appel pour les casques Bluetooth de la 1.4.10, de l'anneau de batterie complet sur un MacBook chargé de la 1.4.9, du widget de bureau aligné sur la barre des menus de la 1.4.8, de la mémoire allégée et du widget de bureau au style macOS de la 1.4.7, du français de la 1.4.6, de la nouvelle icône et du turc de la 1.4.5, de la forte baisse d'utilisation du processeur et de la batterie de la 1.4.4 et de la fenêtre repensée de la 1.4.3 avec des onglets Réseau, Volume, Micro, Batterie, Bluetooth et Système, du volume par app et des statistiques système et d'alimentation.
 
 ## Fonctionnalités
 
@@ -80,12 +80,12 @@ La version 1.5.0 actuelle ouvre les sites bloqués par votre réseau avec Active
 
 ## Installation
 
-1. Ouvrez la [version CbarDuo 1.5.0](https://github.com/cojonesnaut/CbarDuo/releases/tag/v1.5.0) et trouvez **Assets**.
-2. Téléchargez **CbarDuo-1.5.0.dmg**. Ne téléchargez pas `Source code (zip)` ou `Source code (tar.gz)`.
+1. Ouvrez la [version CbarDuo 1.5.1](https://github.com/cojonesnaut/CbarDuo/releases/tag/v1.5.1) et trouvez **Assets**.
+2. Téléchargez **CbarDuo-1.5.1.dmg**. Ne téléchargez pas `Source code (zip)` ou `Source code (tar.gz)`.
 3. Double-cliquez sur le DMG et glissez **CbarDuo.app** vers **Applications**.
 4. Ouvrez Applications et lancez CbarDuo. macOS indiquera qu'il ne peut pas vérifier l'app : ouvrez **Réglages Système → Confidentialité et sécurité**, cliquez sur **Ouvrir quand même** à côté de CbarDuo, puis confirmez. C'est un utilitaire de barre de menus et il n'apparaît normalement pas dans le Dock.
 
-CbarDuo 1.5.0 est signé ad hoc et n'est pas notarisé par Apple : le premier lancement demande donc une fois **Ouvrir quand même**. Vous pouvez aussi éviter cette étape : après avoir copié CbarDuo dans Applications, exécutez cette commande dans Terminal, puis ouvrez CbarDuo normalement :
+CbarDuo 1.5.1 est signé ad hoc et n'est pas notarisé par Apple : le premier lancement demande donc une fois **Ouvrir quand même**. Vous pouvez aussi éviter cette étape : après avoir copié CbarDuo dans Applications, exécutez cette commande dans Terminal, puis ouvrez CbarDuo normalement :
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/CbarDuo.app
@@ -93,7 +93,7 @@ xattr -dr com.apple.quarantine /Applications/CbarDuo.app
 
 Elle retire l'indicateur de téléchargement de CbarDuo uniquement. Inutile d'utiliser `sudo` ou de désactiver Gatekeeper / SIP.
 
-SHA-256 : `799e88ccd26870ab5507a7af03ce9e402233811aff0714ea4ab7b39d3d9984f7`
+SHA-256 : `dc1f0dcdbbca70c5763b852eef63e3cb46c1f3373ed75ba873183e2cfdfab325`
 
 Les travaux de build et de compatibilité / fiabilité ont été vérifiés avec Xcode 27 et le SDK macOS 27 avec macOS 15 comme version minimale. Cela ne prétend pas à une validation matérielle de macOS 27.
 

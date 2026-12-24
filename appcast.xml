@@ -4,6 +4,23 @@
         <title>CbarDuo</title>
         <link>https://github.com/cojonesnaut/CbarDuo/releases</link>
         <item>
+            <title>1.5.1</title>
+            <pubDate>Thu, 24 Dec 2026 10:58:40 +0000</pubDate>
+            <sparkle:version>21</sparkle:version>
+            <sparkle:shortVersionString>1.5.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:fullReleaseNotesLink>https://github.com/cojonesnaut/CbarDuo/releases/tag/v1.5.1</sparkle:fullReleaseNotesLink>
+            <description><![CDATA[
+                <h2>CbarDuo 1.5.1</h2>
+                <ul>
+                    <li>Clearer tabs in the popover: solid icons, with the one you picked in a dark pill</li>
+                    <li>A better Bluetooth icon, redrawn with the right proportions</li>
+                    <li>After updating, macOS may ask again for Bluetooth and Location access</li>
+                </ul>
+            ]]></description>
+            <enclosure url="https://github.com/cojonesnaut/CbarDuo/releases/download/v1.5.1/CbarDuo-1.5.1.dmg" length="3650705" type="application/octet-stream" sparkle:edSignature="D8s61HqNaJ7cdGhXAbyXYi0bVVVT6/A00oCkBmO18hCC/RrS0dbbuFlTyIw6bQfjtAG1tUuzB6P/LIg51gD0DA=="/>
+        </item>
+        <item>
             <title>1.5.0</title>
             <pubDate>Wed, 23 Dec 2026 23:52:25 +0000</pubDate>
             <sparkle:version>20</sparkle:version>
