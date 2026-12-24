@@ -152,8 +152,15 @@ final class SiteProxyTests: XCTestCase {
                 connection.start(queue: queue)
                 read(connection, Data(), respond)
             }
-            await withCheckedContinuation { (ready: CheckedContinuation<Void, Never>) in
-                listener.stateUpdateHandler = { if case .ready = $0 { ready.resume() } }
+            try await withCheckedThrowingContinuation { [listener] (ready: CheckedContinuation<Void, Error>) in
+                listener.stateUpdateHandler = { state in
+                    switch state {
+                    case .ready: ready.resume()
+                    case .waiting(let error), .failed(let error): ready.resume(throwing: error)
+                    default: return
+                    }
+                    listener.stateUpdateHandler = nil
+                }
                 listener.start(queue: queue)
             }
         }
@@ -180,9 +187,19 @@ final class SiteProxyTests: XCTestCase {
     }
 
     /// Sends the parts one after another and reads until the other side is done.
+    /// Throws when that takes more than ten seconds.
     private func exchange(_ port: UInt16, _ parts: [Data], pause: Duration = .milliseconds(30)) async throws -> Data {
         let connection = NWConnection(host: "127.0.0.1", port: .init(rawValue: port)!, using: .tcp)
-        connection.start(queue: .global())
+        let queue = DispatchQueue(label: "test.client")
+        // Now and then macOS picks a local port that is still in use. The
+        // connection then waits for the network to change, and so would the test.
+        connection.stateUpdateHandler = { [weak connection] state in
+            guard case .waiting = state else { return }
+            queue.asyncAfter(deadline: .now() + .milliseconds(50)) { connection?.restart() }
+        }
+        let deadline = ContinuousClock.now + .seconds(10)
+        queue.asyncAfter(deadline: .now() + 10) { connection.cancel() }
+        connection.start(queue: queue)
         defer { connection.cancel() }
         for part in parts {
             try await withCheckedThrowingContinuation { (sent: CheckedContinuation<Void, Error>) in
@@ -196,6 +213,8 @@ final class SiteProxyTests: XCTestCase {
                 connection.receive(minimumIncompleteLength: 1, maximumLength: 65536) { data, _, done, error in got.resume(returning: (data, done || error != nil)) }
             }
             all += data ?? Data()
+            // Cancelling ends the answer too, as if the other side were done.
+            guard ContinuousClock.now < deadline else { throw POSIXError(.ETIMEDOUT) }
             if done { return all }
         }
     }
