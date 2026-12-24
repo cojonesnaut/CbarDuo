@@ -677,8 +677,8 @@ private struct BluetoothSummaryRow: View {
     var body: some View {
         HStack(spacing: 11) {
             BluetoothGlyph()
-                .stroke(style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
-                .frame(width: 8, height: 13)
+                .stroke(style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
+                .frame(width: 7, height: 12.5)
                 .frame(width: 28, height: 28)
                 .background(SettingsGlass.wash, in: Circle())
 

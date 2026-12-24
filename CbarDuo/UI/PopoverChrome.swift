@@ -201,18 +201,20 @@ enum PopoverTab: String, CaseIterable, Identifiable {
     }
 }
 
-/// The Bluetooth rune, drawn because SF Symbols has no Bluetooth logo.
+/// The Bluetooth rune, drawn because SF Symbols has no Bluetooth logo. Its
+/// diagonals cross the stem halfway, and it looks right a bit over half as
+/// wide as it is high.
 struct BluetoothGlyph: Shape {
     func path(in rect: CGRect) -> Path {
         let w = rect.width, h = rect.height
         func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * w, y: rect.minY + y * h) }
         var path = Path()
-        path.move(to: pt(0.18, 0.28))
-        path.addLine(to: pt(0.80, 0.73))
-        path.addLine(to: pt(0.50, 0.96))
-        path.addLine(to: pt(0.50, 0.04))
-        path.addLine(to: pt(0.80, 0.27))
-        path.addLine(to: pt(0.18, 0.72))
+        path.move(to: pt(0, 0.25))
+        path.addLine(to: pt(1, 0.75))
+        path.addLine(to: pt(0.5, 1))
+        path.addLine(to: pt(0.5, 0))
+        path.addLine(to: pt(1, 0.25))
+        path.addLine(to: pt(0, 0.75))
         return path
     }
 }
@@ -221,31 +223,34 @@ struct BluetoothGlyph: Shape {
 struct PopoverTabIcon: View {
     let tab: PopoverTab
     var size: CGFloat = 15
+    var weight: Font.Weight = .regular
 
     var body: some View {
         if let symbol = tab.symbol {
             Image(systemName: symbol)
-                .font(.system(size: size, weight: .regular))
+                .font(.system(size: size, weight: weight))
         } else {
             BluetoothGlyph()
-                .stroke(style: StrokeStyle(lineWidth: size * 0.1, lineCap: .round, lineJoin: .round))
-                .frame(width: size * 0.62, height: size * 1.05)
+                .stroke(style: StrokeStyle(lineWidth: size * 0.095, lineCap: .round, lineJoin: .round))
+                .frame(width: size * 0.54, height: size * 0.97)
         }
     }
 }
 
-/// The categories in a glass capsule, with a lens that slides to the one
-/// picked, as in Settings. The lens can be dragged there too.
+/// The categories in a glass capsule, each a solid icon. A dark pill sunk into
+/// the glass slides to the one picked, and can be dragged there too.
 struct PopoverTabBar: View {
     @Binding var selection: PopoverTab
     var tabs: [PopoverTab] = PopoverTab.allCases
 
-    /// Where the pointer holds the lens, from the left of the first tab.
+    /// Where the pointer holds the pill, from the left of the first tab.
     @State private var held: CGFloat?
     @State private var width: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorSchemeContrast) private var contrast
 
     private static let inset: CGFloat = 4
+    private static let pillFill = Color.adaptive(light: NSColor(white: 0, alpha: 0.08), dark: NSColor(white: 0, alpha: 0.5))
 
     var body: some View {
         let shown = held.map { Self.tab(at: $0, width: width, tabs: tabs) } ?? selection
@@ -254,7 +259,7 @@ struct PopoverTabBar: View {
                 PopoverTabButton(tab: tab, isSelected: tab == shown) { selection = tab }
             }
         }
-        .background(alignment: .leading) { lens }
+        .background(alignment: .leading) { pill }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .padding(Self.inset)
         .settingsGlass(Capsule())
@@ -268,15 +273,18 @@ struct PopoverTabBar: View {
         )
     }
 
-    private var lens: some View {
+    private var pill: some View {
         let slot = width / CGFloat(max(tabs.count, 1))
         let resting = CGFloat(tabs.firstIndex(of: selection) ?? 0) * slot
         let x = held.map { min(max($0 - slot / 2, 0), max(width - slot, 0)) } ?? resting
-        return Color.clear
-            .settingsGlass(Capsule(), role: .lens)
+        return Capsule()
+            .fill(Self.pillFill)
+            .overlay {
+                if contrast == .increased { Capsule().strokeBorder(Color.primary.opacity(0.55)) }
+            }
             .frame(width: slot)
             .offset(x: x)
-            // Only the lens: switching tabs also resizes the popover, and
+            // Only the pill: switching tabs also resizes the popover, and
             // animating the icons along with it would make them bounce.
             .animation(reduceMotion ? nil : held == nil ? .settingsLens : .interactiveSpring, value: x)
     }
@@ -296,10 +304,11 @@ private struct PopoverTabButton: View {
 
     var body: some View {
         Button(action: action) {
-            PopoverTabIcon(tab: tab, size: 15)
-                .symbolVariant(isSelected ? .fill : .none)
-                .foregroundStyle(isSelected ? Color.accentColor : PopoverColor.secondary)
-                .frame(maxWidth: .infinity, minHeight: 34)
+            PopoverTabIcon(tab: tab, size: 16, weight: .medium)
+                .symbolVariant(.fill)
+                // The accent color from System Settings.
+                .foregroundStyle(isSelected ? Color.accentColor : PopoverColor.text)
+                .frame(maxWidth: .infinity, minHeight: 36)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
